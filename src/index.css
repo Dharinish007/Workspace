@@ -64,6 +64,15 @@ html:not([data-theme-id]):not([data-theme="dark"]):not([data-bg-style="paper"]):
   --color-badge-overdue-border: #FECACA;
   --color-badge-done-bg: #DCFCE7;
   --color-badge-done-text: #16A34A;
+
+  /* Unified semantic design tokens (light & dark compatible) */
+  --bg: var(--color-bg-main);
+  --surface: var(--color-bg-card);
+  --border: var(--color-border);
+  --text: var(--color-text-primary);
+  --muted: var(--color-text-muted);
+  --accent: var(--color-primary);
+  --font-sans-unified: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 /* --------------------------------------------------------------------------
@@ -443,35 +452,41 @@ html[data-animations="reduced"] *::after {
    Base Typography & System Hierarchy
    ========================================================================== */
 
-/* 1. Default Minimal Font Stack: Swiss Neo-Grotesque Sans */
+/* 1. Unified Sans-Serif Font Stack for headings, body, and numbers */
 body {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans-unified);
   letter-spacing: -0.01em;
   line-height: 1.45;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: var(--color-text-primary);
-  background-color: var(--color-bg-main);
+  color: var(--text);
+  background-color: var(--bg);
 }
 
 /* Headings */
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans-unified);
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
+/* Numbers & tabular numerals */
+.tabular-nums {
+  font-family: var(--font-sans-unified);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Monospace */
 .font-mono {
-  font-family: 'JetBrains Mono', 'Fira Code', Menlo, monospace;
-  font-feature-settings: 'tnum' 1;
+  font-family: var(--font-sans-unified);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Form and controls */
 button, input, select, textarea, label, [role="button"], [role="tab"], [role="radio"], nav, aside, .font-sans {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans-unified);
   letter-spacing: -0.005em;
 }
 

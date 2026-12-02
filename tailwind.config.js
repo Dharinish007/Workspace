@@ -28,7 +28,12 @@ export default {
         paper: '1.65',
       },
       colors: {
+        surface: 'var(--surface)',
+        text: 'var(--text)',
+        muted: 'var(--muted)',
+        accent: 'var(--accent)',
         bg: {
+          DEFAULT: 'var(--bg)',
           main: 'var(--color-bg-main)',
           card: 'var(--color-bg-card)',
           subtle: 'var(--color-bg-subtle)',

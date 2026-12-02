@@ -157,11 +157,11 @@ export const Sidebar: React.FC = () => {
               className="flex items-center gap-2.5 cursor-pointer min-w-0 group"
               title="My Workspace"
             >
-              <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-base shadow-2xs shrink-0 group-hover:bg-primary group-hover:text-white transition-all">
-                <span className="font-serif">W</span>
+              <div className="w-8 h-8 rounded-xl bg-bg-subtle text-txt-primary border border-border flex items-center justify-center font-bold text-base shadow-2xs shrink-0 transition-all">
+                <span>W</span>
               </div>
               <div className="flex flex-col min-w-0">
-                <span className="font-bold text-sm text-txt-primary tracking-tight truncate group-hover:text-primary transition-colors">
+                <span className="font-bold text-sm text-txt-primary tracking-tight truncate transition-colors">
                   My Workspace
                 </span>
               </div>
@@ -438,8 +438,8 @@ export const Sidebar: React.FC = () => {
                   onClick={() => handleNavClick('/dashboard')}
                   className="flex items-center gap-2.5 cursor-pointer"
                 >
-                  <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center font-bold text-base shadow-2xs shrink-0">
-                    <span className="font-serif">W</span>
+                  <div className="w-8 h-8 rounded-xl bg-bg-subtle text-txt-primary border border-border flex items-center justify-center font-bold text-base shadow-2xs shrink-0">
+                    <span>W</span>
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-bold text-sm text-txt-primary tracking-tight">

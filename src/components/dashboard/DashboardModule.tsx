@@ -478,7 +478,7 @@ export const DashboardModule: React.FC = () => {
           <>
             <div className="w-full bg-bg-subtle h-2 rounded-full overflow-hidden border border-border-subtle">
               <div
-                className="bg-primary h-full rounded-full transition-all duration-300"
+                className="bg-txt-primary/80 h-full rounded-full transition-all duration-300"
                 style={{ width: `${habitsTodayPercent}%` }}
               />
             </div>
