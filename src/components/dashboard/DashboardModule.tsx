@@ -5,18 +5,14 @@ import { formatLocalDate } from '../../db/indexedDB';
 import { Habit } from '../../types';
 import { IconRenderer } from '../common/IconRegistry';
 import { HabitModal } from '../habits/HabitModal';
-import { DashboardHeaderArt, DashboardCornerArt, PagesCardArt } from '../common/ThemeArt';
 import { 
   CheckCircle2, 
   Square, 
-  Activity, 
   Calendar, 
-  Layers, 
   Plus, 
   ArrowRight, 
   Check,
   Clock,
-  Flame,
   CalendarDays
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -250,177 +246,17 @@ export const DashboardModule: React.FC = () => {
 
   return (
     <div className="relative p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 overflow-hidden">
-      {/* Decorative theme header art matching the six design personalities */}
-      <DashboardHeaderArt />
-
       {/* Welcome Banner */}
-      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight">
-            {greeting}, {settings.displayName || 'Friend'}
-          </h1>
-          <p className="text-sm font-sans text-txt-secondary mt-1 font-normal">
-            Here's your day at a glance. Everything is focused and organized.
-          </p>
-        </div>
-
-        <div className="hidden sm:flex items-center gap-2.5 px-4 py-2 rounded-xl bg-bg-card border border-border shadow-2xs">
-          <span className="text-xs font-sans font-semibold text-txt-secondary">
-            {tasksDueToday.length - tasksDueTodayCompleted} tasks remaining today
-          </span>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border">
+        <h1 className="text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight">
+          {greeting}, {settings.displayName || 'Friend'}
+        </h1>
       </div>
 
-      {/* 4 Overview Stat Cards */}
-      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {/* Tasks Card */}
-        <div 
-          onClick={() => navigate('/tasks')}
-          className="bg-bg-card border border-border hover:border-border-interactive shadow-2xs hover:shadow-card rounded-2xl p-5 sm:p-6 transition-colors duration-150 cursor-pointer group select-none flex flex-col justify-between"
-          role="button"
-          tabIndex={0}
-          aria-label="View Tasks Due Today"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-sans font-bold text-txt-secondary group-hover:text-primary transition-colors">
-                Tasks
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-stat-icon-bg)] border border-border text-[var(--color-stat-icon-text)] flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="text-3xl font-mono font-bold text-txt-primary tracking-tight">
-              {tasksDueTodayCompleted} <span className="text-xl font-normal text-txt-muted">/ {tasksDueToday.length}</span>
-            </div>
-            <div className="text-xs font-sans font-medium text-txt-secondary mt-1.5 flex flex-wrap items-center justify-between gap-1">
-              <span>{tasksDueToday.length === 0 ? 'No tasks due today' : 'Due today'}</span>
-              {overdueTasks.length > 0 && (
-                <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-[var(--color-badge-overdue-bg)] text-[var(--color-badge-overdue-text)] border border-[var(--color-badge-overdue-border)]">
-                  {overdueTasks.length} overdue
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-border-subtle">
-            <div className="w-full bg-bg-subtle h-2.5 rounded-full overflow-hidden border border-border-subtle">
-              <div 
-                className="bg-primary h-full rounded-full transition-all duration-300"
-                style={{ width: `${tasksDueToday.length > 0 ? tasksDueTodayPercent : 100}%` }}
-              />
-            </div>
-            <div className="mt-2 text-xs font-sans font-medium text-txt-secondary flex items-center justify-between">
-              <span>{todaysTasksCandidates.length} total pending</span>
-              <span>{tasksDueToday.length > 0 ? `${tasksDueTodayPercent}%` : '100%'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Habits Card */}
-        <div 
-          onClick={() => navigate('/habits')}
-          className="bg-bg-card border border-border hover:border-border-interactive shadow-2xs hover:shadow-card rounded-2xl p-5 sm:p-6 transition-colors duration-150 cursor-pointer group select-none flex flex-col justify-between"
-          role="button"
-          tabIndex={0}
-          aria-label="View Habits Scheduled Today"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-sans font-bold text-txt-secondary group-hover:text-primary transition-colors">
-                Habits
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-stat-icon-bg)] border border-border text-[var(--color-stat-icon-text)] flex items-center justify-center">
-                <Activity className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="text-3xl font-mono font-bold text-txt-primary tracking-tight">
-              {habitsCompletedToday} <span className="text-xl font-normal text-txt-muted">/ {habitsScheduledToday.length}</span>
-            </div>
-            <div className="text-xs font-sans font-medium text-txt-secondary mt-1.5">
-              {habitsScheduledToday.length === 0 ? 'None scheduled' : 'Scheduled today'}
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-border-subtle">
-            <div className="w-full bg-bg-subtle h-2.5 rounded-full overflow-hidden border border-border-subtle">
-              <div 
-                className="bg-primary h-full rounded-full transition-all duration-300"
-                style={{ width: `${habitsScheduledToday.length > 0 ? habitsTodayPercent : 100}%` }}
-              />
-            </div>
-            <div className="mt-2 text-xs font-sans font-medium text-txt-secondary flex items-center justify-between">
-              <span>{habitsScheduledToday.length} targets</span>
-              <span>{habitsScheduledToday.length > 0 ? `${habitsTodayPercent}%` : '100%'}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Events Card */}
-        <div 
-          onClick={() => navigate('/calendar')}
-          className="bg-bg-card border border-border hover:border-border-interactive shadow-2xs hover:shadow-card rounded-2xl p-5 sm:p-6 transition-colors duration-150 cursor-pointer group select-none flex flex-col justify-between"
-          role="button"
-          tabIndex={0}
-          aria-label="View Events Today"
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-sans font-bold text-txt-secondary group-hover:text-primary transition-colors">
-                Events
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-stat-icon-bg)] border border-border text-[var(--color-stat-icon-text)] flex items-center justify-center">
-                <Calendar className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="text-3xl font-mono font-bold text-txt-primary tracking-tight">
-              {eventsToday.length}
-            </div>
-            <div className="text-xs font-sans font-medium text-txt-secondary mt-1.5">
-              {eventsToday.length === 1 ? '1 event scheduled today' : `${eventsToday.length} events today`}
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between text-xs font-sans text-txt-secondary font-medium">
-            <span>Calendar schedule</span>
-            <ArrowRight className="w-4 h-4 text-txt-secondary group-hover:text-primary transition-colors" />
-          </div>
-        </div>
-
-        {/* Pages Card with Isometric 3D Cubes Artwork */}
-        <div 
-          onClick={() => navigate('/tasks')}
-          className="relative overflow-hidden bg-bg-card border border-border hover:border-border-interactive shadow-2xs hover:shadow-card rounded-2xl p-5 sm:p-6 transition-colors duration-150 cursor-pointer group select-none flex flex-col justify-between"
-          role="button"
-          tabIndex={0}
-          aria-label="View Active Pages"
-        >
-          {/* Theme-adaptive 3D Isometric Cubes decoration */}
-          <PagesCardArt className="absolute top-3 right-3" />
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm font-sans font-bold text-txt-secondary group-hover:text-primary transition-colors">
-                Pages
-              </span>
-              <div className="w-10 h-10 rounded-xl bg-[var(--color-stat-icon-bg)] border border-border text-[var(--color-stat-icon-text)] flex items-center justify-center">
-                <Layers className="w-5 h-5" />
-              </div>
-            </div>
-            <div className="text-3xl font-mono font-bold text-txt-primary tracking-tight">
-              {activePagesCount}
-            </div>
-            <div className="text-xs font-sans font-medium text-txt-secondary mt-1.5">
-              Active project pages
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-4 pt-3 border-t border-border-subtle flex items-center justify-between text-xs font-sans text-txt-secondary font-medium">
-            <span>Folders & lists</span>
-            <ArrowRight className="w-4 h-4 text-txt-secondary group-hover:text-primary transition-colors" />
-          </div>
-        </div>
-      </div>
+      {/* Single Summary Line */}
+      <p className="text-sm font-sans text-txt-secondary tabular-nums">
+        {todaysTasksCandidates.length} {todaysTasksCandidates.length === 1 ? 'priority' : 'priorities'} · {habitsCompletedToday} of {habitsScheduledToday.length} habits · {eventsToday.length} {eventsToday.length === 1 ? 'event' : 'events'}
+      </p>
 
       {/* Middle row: Today's Tasks & Habit Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -500,13 +336,8 @@ export const DashboardModule: React.FC = () => {
             {/* Top tasks list */}
             <div className="space-y-2.5">
               {top3TodaysTasks.length === 0 ? (
-                /* Structured Empty State */
-                <div className="py-8 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-3">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-base font-serif font-bold text-txt-primary">No pending tasks today</h4>
-                  <p className="text-xs font-sans text-txt-secondary max-w-sm mt-1 mb-4">
+                <div className="py-6 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center gap-3">
+                  <p className="text-sm font-sans text-txt-secondary">
                     No pending tasks due today or overdue.
                   </p>
                   <button
@@ -613,14 +444,9 @@ export const DashboardModule: React.FC = () => {
 
             <div className="space-y-2.5">
               {habitsScheduledToday.length === 0 ? (
-                /* Structured Empty State */
-                <div className="py-8 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mb-3">
-                    <Flame className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-base font-serif font-bold text-txt-primary">No habits scheduled today</h4>
-                  <p className="text-xs font-sans text-txt-secondary max-w-sm mt-1 mb-4">
-                    Take a rest day or establish a new daily routine to keep up your momentum.
+                <div className="py-6 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center gap-3">
+                  <p className="text-sm font-sans text-txt-secondary">
+                    No habits scheduled today.
                   </p>
                   <button
                     onClick={() => setIsHabitModalOpen(true)}
@@ -722,14 +548,9 @@ export const DashboardModule: React.FC = () => {
 
             <div className="space-y-2.5">
               {next7DaysItems.length === 0 ? (
-                /* Structured Empty State */
-                <div className="py-8 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center mb-3">
-                    <Calendar className="w-6 h-6" />
-                  </div>
-                  <h4 className="text-base font-serif font-bold text-txt-primary">No upcoming items</h4>
-                  <p className="text-xs font-sans text-txt-secondary max-w-sm mt-1 mb-4">
-                    Your agenda is clear for the next 7 days. Schedule an event or due date to stay on track.
+                <div className="py-6 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center gap-3">
+                  <p className="text-sm font-sans text-txt-secondary">
+                    No upcoming events or tasks in the next 7 days.
                   </p>
                   <button
                     onClick={() => navigate('/calendar')}
@@ -902,9 +723,6 @@ export const DashboardModule: React.FC = () => {
           </div>
         </div>
       </div>
-
-      {/* Bottom Corner decoration for Paper Journal themes */}
-      <DashboardCornerArt className="absolute bottom-2 left-4 hidden sm:block" />
 
       {/* Modals */}
       <HabitModal
