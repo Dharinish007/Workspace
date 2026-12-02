@@ -124,7 +124,7 @@ export const DashboardModule: React.FC = () => {
     const due = tasks.filter(t => t.dueDate === todayStr);
     const comp = due.filter(t => t.completed).length;
     const od = tasks.filter(t => !t.completed && t.dueDate && t.dueDate < todayStr);
-    const pct = due.length > 0 ? Math.round((comp / due.length) * 100) : 100;
+    const pct = due.length > 0 ? Math.round((comp / due.length) * 100) : 0;
     return {
       tasksDueToday: due,
       tasksDueTodayCompleted: comp,
@@ -145,7 +145,7 @@ export const DashboardModule: React.FC = () => {
   const { habitsScheduledToday, habitsCompletedToday, habitsTodayPercent } = useMemo(() => {
     const scheduled = habits.filter(h => isHabitScheduledForDate(h, todayStr, currentDayOfWeek));
     const completed = scheduled.filter(h => completedHabitLogKeys.has(`${h.id}_${todayStr}`)).length;
-    const pct = scheduled.length > 0 ? Math.round((completed / scheduled.length) * 100) : 100;
+    const pct = scheduled.length > 0 ? Math.round((completed / scheduled.length) * 100) : 0;
     return {
       habitsScheduledToday: scheduled,
       habitsCompletedToday: completed,
