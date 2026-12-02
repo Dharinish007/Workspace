@@ -2,21 +2,18 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { NavigationSection } from '../../types';
-import { LayoutDashboard, CheckSquare, Calendar, Flame, BookOpen, FileText, Timer } from 'lucide-react';
+import { LayoutDashboard, CheckSquare, Flame, BookOpen, MoreHorizontal } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const MobileNav: React.FC = () => {
   const navigate = useNavigate();
-  const { activeSection, settings } = useWorkspace();
+  const { activeSection, settings, setIsMobileSidebarOpen } = useWorkspace();
 
   const items = [
-    { id: 'dashboard' as NavigationSection, label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+    { id: 'dashboard' as NavigationSection, label: 'Today', icon: LayoutDashboard, path: '/dashboard' },
     { id: 'todo' as NavigationSection, label: 'Tasks', icon: CheckSquare, path: '/tasks' },
-    { id: 'calendar' as NavigationSection, label: 'Calendar', icon: Calendar, path: '/calendar' },
     { id: 'habits' as NavigationSection, label: 'Habits', icon: Flame, path: '/habits' },
     { id: 'journal' as NavigationSection, label: 'Journal', icon: BookOpen, path: '/journal' },
-    { id: 'notes' as NavigationSection, label: 'Notes', icon: FileText, path: '/notes' },
-    { id: 'timer' as NavigationSection, label: 'Timer', icon: Timer, path: '/timer' },
   ].filter((item) => {
     if (item.id === 'dashboard') return true;
     const mod = settings?.modules?.[item.id as keyof typeof settings.modules];
@@ -54,6 +51,15 @@ export const MobileNav: React.FC = () => {
           </motion.button>
         );
       })}
+      <motion.button
+        whileTap={{ scale: 0.92 }}
+        onClick={() => setIsMobileSidebarOpen(true)}
+        aria-label="More navigation"
+        className="relative flex flex-col items-center justify-center flex-1 h-full py-1 text-xs transition-colors cursor-pointer select-none text-txt-muted hover:text-txt-primary"
+      >
+        <MoreHorizontal className="w-5 h-5 mb-0.5 text-txt-muted" />
+        <span className="font-sans text-xs font-medium tracking-tight truncate max-w-full px-0.5">More</span>
+      </motion.button>
     </nav>
   );
 };

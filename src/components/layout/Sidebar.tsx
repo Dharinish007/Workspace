@@ -14,11 +14,12 @@ import {
   PanelLeftClose, 
   PanelLeftOpen, 
   X,
+  ChevronDown,
+  ChevronRight,
   Menu
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DateSelectorPopover } from './DateSelectorPopover';
-import { AppearancePopover } from './AppearancePopover';
 import { ProfileDropdown } from './ProfileDropdown';
 
 interface NavItem {
@@ -28,15 +29,20 @@ interface NavItem {
   icon: React.FC<{ className?: string }>;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-  { id: 'todo', label: 'To-Do', path: '/tasks', icon: CheckSquare },
-  { id: 'calendar', label: 'Calendar', path: '/calendar', icon: Calendar },
+const PRIMARY_NAV_ITEMS: NavItem[] = [
+  { id: 'dashboard', label: 'Today', path: '/dashboard', icon: LayoutDashboard },
+  { id: 'todo', label: 'Tasks', path: '/tasks', icon: CheckSquare },
   { id: 'habits', label: 'Habits', path: '/habits', icon: Flame },
   { id: 'journal', label: 'Journal', path: '/journal', icon: BookOpen },
+];
+
+const MORE_NAV_ITEMS: NavItem[] = [
+  { id: 'calendar', label: 'Calendar', path: '/calendar', icon: Calendar },
   { id: 'notes', label: 'Notes', path: '/notes', icon: FileText },
   { id: 'timer', label: 'Timer', path: '/timer', icon: Timer },
 ];
+
+const NAV_ITEMS: NavItem[] = [...PRIMARY_NAV_ITEMS, ...MORE_NAV_ITEMS];
 
 export const Sidebar: React.FC = () => {
   const { 
@@ -52,14 +58,21 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Filter visible nav items by module enabled status
-  const visibleNavItems = useMemo(() => {
-    return NAV_ITEMS.filter((item) => {
+  const filterEnabled = (items: NavItem[]) =>
+    items.filter((item) => {
       if (item.id === 'dashboard') return true;
       const mod = settings?.modules?.[item.id as keyof typeof settings.modules];
       return mod ? mod.enabled !== false : true;
     });
-  }, [settings?.modules]);
+
+  const visiblePrimaryItems = useMemo(() => filterEnabled(PRIMARY_NAV_ITEMS), [settings?.modules]);
+  const visibleMoreItems = useMemo(() => filterEnabled(MORE_NAV_ITEMS), [settings?.modules]);
+  const [isMoreOpen, setIsMoreOpen] = React.useState(() =>
+    location.pathname.startsWith('/calendar') ||
+    location.pathname.startsWith('/notes') ||
+    location.pathname.startsWith('/timer') ||
+    location.pathname.startsWith('/activity')
+  );
 
   // Prevent background scrolling when mobile drawer is open
   useEffect(() => {
@@ -205,7 +218,7 @@ export const Sidebar: React.FC = () => {
             </div>
           )}
 
-          {visibleNavItems.map((item) => {
+          {visiblePrimaryItems.map((item) => {
             const Icon = item.icon;
             const active = isItemActive(item.path);
 
@@ -252,9 +265,81 @@ export const Sidebar: React.FC = () => {
               </button>
             );
           })}
+
+          {visibleMoreItems.length > 0 && (
+            <div className="pt-2">
+              {!isSidebarCollapsed && (
+                <button
+                  type="button"
+                  onClick={() => setIsMoreOpen(prev => !prev)}
+                  className="w-full px-2.5 py-1 flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase text-txt-muted/70 hover:text-txt-secondary select-none cursor-pointer"
+                  aria-expanded={isMoreOpen}
+                >
+                  <span>More</span>
+                  {isMoreOpen ? (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  )}
+                </button>
+              )}
+
+              {(isSidebarCollapsed || isMoreOpen) && (
+                <div className="space-y-1 mt-1">
+                  {visibleMoreItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = isItemActive(item.path);
+
+                    return isSidebarCollapsed ? (
+                      <div key={item.id} className="flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => handleNavClick(item.path)}
+                          title={item.label}
+                          aria-label={item.label}
+                          className={`relative w-10 h-10 rounded-xl flex items-center justify-center text-xs transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                            active
+                              ? 'nav-item-active font-semibold shadow-2xs'
+                              : 'text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
+                          }`}
+                        >
+                          <Icon 
+                            className={`w-4 h-4 shrink-0 transition-colors ${
+                              active ? '' : 'text-txt-secondary group-hover:text-txt-primary'
+                            }`} 
+                          />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavClick(item.path)}
+                        aria-label={item.label}
+                        className={`relative w-full flex items-center gap-3 px-3 h-9 rounded-xl text-xs transition-colors text-left cursor-pointer overflow-hidden group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          active
+                            ? 'nav-item-active font-semibold shadow-2xs'
+                            : 'text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
+                        }`}
+                      >
+                        <Icon 
+                          className={`w-4 h-4 shrink-0 transition-colors ${
+                            active ? '' : 'text-txt-secondary group-hover:text-txt-primary'
+                          }`} 
+                        />
+                        <span className="truncate tracking-tight">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* 4. WORKSPACE CONTROLS: Date Selector & Appearance Selector */}
+        {/* 4. WORKSPACE CONTROLS: Date Selector */}
         <div className="shrink-0 p-2 border-t border-border/60 overflow-visible relative space-y-1">
           {!isSidebarCollapsed && (
             <div className="px-2.5 pt-1 pb-0.5 text-[11px] font-semibold tracking-wider uppercase text-txt-muted/70 select-none">
@@ -262,7 +347,6 @@ export const Sidebar: React.FC = () => {
             </div>
           )}
           <DateSelectorPopover isCollapsed={isSidebarCollapsed} />
-          <AppearancePopover isCollapsed={isSidebarCollapsed} />
         </div>
 
         {/* 5. BOTTOM SECTION: Settings & Profile (Separated) */}
@@ -398,7 +482,7 @@ export const Sidebar: React.FC = () => {
                 <div className="px-2 pb-1 text-[11px] font-semibold tracking-wider uppercase text-txt-muted/70 select-none">
                   Navigation
                 </div>
-                {visibleNavItems.map((item) => {
+                {visiblePrimaryItems.map((item) => {
                   const Icon = item.icon;
                   const active = isItemActive(item.path);
 
@@ -418,6 +502,34 @@ export const Sidebar: React.FC = () => {
                     </button>
                   );
                 })}
+
+                {visibleMoreItems.length > 0 && (
+                  <div className="pt-2 space-y-1">
+                    <div className="px-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase text-txt-muted/70 select-none">
+                      More
+                    </div>
+                    {visibleMoreItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = isItemActive(item.path);
+
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => handleNavClick(item.path)}
+                          className={`relative w-full flex items-center gap-3 px-3 h-9 rounded-xl text-xs transition-colors text-left cursor-pointer ${
+                            active
+                              ? 'nav-item-active font-semibold shadow-2xs'
+                              : 'text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
+                          }`}
+                        >
+                          <Icon className={`w-4 h-4 shrink-0 ${active ? '' : 'text-txt-secondary'}`} />
+                          <span className="truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Mobile Workspace Controls */}
@@ -426,7 +538,6 @@ export const Sidebar: React.FC = () => {
                   Workspace
                 </div>
                 <DateSelectorPopover isCollapsed={false} onNavigate={() => setIsMobileSidebarOpen(false)} />
-                <AppearancePopover isCollapsed={false} />
               </div>
 
               {/* Mobile Bottom Section: Settings & Profile */}

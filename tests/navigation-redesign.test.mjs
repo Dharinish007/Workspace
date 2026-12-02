@@ -110,16 +110,16 @@ test('Global Navigation Redesign: Structure & Control Relocation', async (t) => 
       'Sidebar must match both /timer and /activity for active state'
     );
 
-    // 4. WORKSPACE CONTROLS: Date & Appearance
+    // 4. WORKSPACE CONTROLS: Date (Appearance moved to Settings)
     assert.match(
       sidebarContent,
       /<DateSelectorPopover/,
       'Sidebar must render DateSelectorPopover'
     );
-    assert.match(
+    assert.doesNotMatch(
       sidebarContent,
       /<AppearancePopover/,
-      'Sidebar must render AppearancePopover'
+      'Sidebar must not render AppearancePopover (moved to Settings)'
     );
 
     // 5. BOTTOM SECTION: Settings item and Profile dropdown (separate)
