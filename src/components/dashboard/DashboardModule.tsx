@@ -388,18 +388,9 @@ export const DashboardModule: React.FC = () => {
 
         <div className="space-y-2.5">
           {top3TodaysTasks.length === 0 ? (
-            <div className="py-4 px-4 text-center rounded-xl bg-bg-subtle/50 border border-dashed border-border-interactive flex flex-col items-center gap-2.5">
-              <p className="text-sm font-sans text-txt-secondary">
-                No pending tasks due today or overdue.
-              </p>
-              <button
-                onClick={() => setShowInlineAdd(true)}
-                className="h-9 px-3.5 text-xs font-sans font-semibold text-primary bg-bg-card hover:bg-bg-hover border border-border-interactive rounded-xl flex items-center gap-1.5 transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Create a Task</span>
-              </button>
-            </div>
+            <p className="text-sm font-sans text-txt-secondary py-2">
+              No pending tasks due today or overdue.
+            </p>
           ) : (
             top3TodaysTasks.map(task => {
               const isOverdue = !!task.dueDate && task.dueDate < todayStr;
