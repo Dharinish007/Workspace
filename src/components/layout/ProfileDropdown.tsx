@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { User, LogOut, Cloud, Palette, Sliders, ChevronRight, LogIn } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface ProfileDropdownProps {
   isCollapsed?: boolean;
@@ -114,21 +113,16 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
       )}
 
       {/* Account Dropdown Popover */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: isCollapsed ? 0 : 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: isCollapsed ? 0 : 6 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            role="dialog"
-            aria-label="User account menu"
-            className={`absolute z-50 w-64 p-2 bg-bg-card border border-border rounded-2xl shadow-modal backdrop-blur-md select-none ${
-              isCollapsed
-                ? 'left-full ml-3 bottom-0'
-                : 'bottom-full mb-2 left-0'
-            }`}
-          >
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label="User account menu"
+          className={`absolute z-50 w-64 p-2 bg-bg-card border border-border rounded-2xl shadow-modal backdrop-blur-md select-none transition-all duration-150 ease-out ${
+            isCollapsed
+              ? 'left-full ml-3 bottom-0'
+              : 'bottom-full mb-2 left-0'
+          }`}
+        >
             {/* User Details Header */}
             <div className="p-2 mb-1 border-b border-border/60 flex items-center gap-3">
               <div className="w-9 h-9 rounded-full bg-primary/20 text-primary border border-primary/30 flex items-center justify-center font-bold text-sm shrink-0">
@@ -205,9 +199,8 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
                 </button>
               )}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 };

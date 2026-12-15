@@ -67,24 +67,24 @@ export const SessionRecordsTable: React.FC<SessionRecordsTableProps> = ({
   };
 
   return (
-    <div className="bg-bg-card border border-border rounded-2xl p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all space-y-4">
+    <section className="stitch-card p-6 sm:p-8 flex flex-col gap-4">
       {/* Top Header & Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full bg-nav-activeBg text-primary flex items-center justify-center shrink-0">
             <History className="w-4 h-4" />
-          </div>
-          <h2 className="text-base font-bold text-txt-primary font-serif tracking-tight">
+          </span>
+          <h2 className="text-title-md text-txt-primary tracking-tight">
             Session Records
           </h2>
-          <span className="text-xs font-mono text-txt-muted">
-            ({filteredSessions.length})
+          <span className="text-label-md bg-nav-activeBg text-primary px-2.5 py-0.5 rounded-full tabular-nums">
+            {filteredSessions.length}
           </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           {/* Filter Pills */}
-          <div className="flex items-center h-9 bg-bg-card border border-border rounded-xl p-0.5 shadow-2xs relative">
+          <div className="inline-flex items-center p-0.5 rounded-full bg-bg-subtle border border-border relative">
             {(['all', 'pomodoro', 'stopwatch', 'manual'] as RecordFilter[]).map((tab) => {
               const isSelected = filter === tab;
               return (
@@ -92,14 +92,14 @@ export const SessionRecordsTable: React.FC<SessionRecordsTableProps> = ({
                   key={tab}
                   type="button"
                   onClick={() => setFilter(tab)}
-                  className={`relative px-3 py-1 text-xs font-sans font-bold capitalize rounded-lg transition-colors cursor-pointer z-10 ${
+                  className={`relative px-3 py-1 text-label-md capitalize rounded-full transition-colors cursor-pointer z-10 ${
                     isSelected ? 'text-white' : 'text-txt-secondary hover:text-txt-primary'
                   }`}
                 >
                   {isSelected && (
                     <motion.div
                       layoutId="recordFilterPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-10 shadow-xs"
+                      className="absolute inset-0 bg-primary rounded-full -z-10 shadow-xs"
                       transition={{ type: "spring", stiffness: 450, damping: 35 }}
                     />
                   )}
@@ -115,7 +115,7 @@ export const SessionRecordsTable: React.FC<SessionRecordsTableProps> = ({
             whileTap={{ scale: 0.96 }}
             type="button"
             onClick={onOpenManualModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-bg-card hover:bg-bg-hover text-txt-primary rounded-xl text-xs font-bold border border-border hover:border-primary shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1 bg-bg-card hover:bg-bg-hover text-txt-primary rounded-full text-label-md border border-border hover:border-primary shadow-2xs transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-primary" />
             <span>Manual</span>
@@ -125,24 +125,18 @@ export const SessionRecordsTable: React.FC<SessionRecordsTableProps> = ({
 
       {/* Session Rows */}
       {filteredSessions.length === 0 ? (
-        <div className="text-center py-10 space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-bg-subtle border border-border flex items-center justify-center text-txt-muted mx-auto">
-            <History className="w-5 h-5" />
-          </div>
-          <div className="text-sm font-semibold text-txt-primary font-sans">No focus sessions recorded yet</div>
-          <p className="text-xs text-txt-muted max-w-sm mx-auto">
-            Completed focus sessions will appear here with detailed active time, intervals, and notes.
+        <div className="py-4 space-y-3">
+          <p className="text-body-sm text-txt-secondary">
+            No focus sessions recorded yet. Start the timer to log your first session.
           </p>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.96 }}
+          <button
             type="button"
             onClick={onOpenManualModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 mt-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-hover shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-primary text-white rounded-full text-label-md hover:bg-primary-hover shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Manual Entry</span>
-          </motion.button>
+          </button>
         </div>
       ) : (
         <div className="space-y-2">
@@ -261,6 +255,6 @@ export const SessionRecordsTable: React.FC<SessionRecordsTableProps> = ({
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 };

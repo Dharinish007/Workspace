@@ -80,12 +80,12 @@ export const TaskItem: React.FC<TaskItemProps> = ({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: "spring", stiffness: 500, damping: 32 }}
-      className={`group relative flex items-center justify-between p-3.5 rounded-xl border transition-all duration-150 ${
+      className={`group relative flex items-center justify-between px-4 py-3.5 rounded-card border transition-all duration-150 ${
         isHighlighted
-          ? 'ring-2 ring-primary border-primary bg-primary-light/40 shadow-md'
+          ? 'ring-2 ring-primary border-primary bg-primary-light/40 shadow-card'
           : task.completed
-          ? 'bg-bg-subtle/50 border-border text-txt-muted'
-          : 'bg-bg-card border-border hover:border-primary/40 hover:shadow-xs'
+          ? 'bg-bg-subtle/60 border-border text-txt-muted'
+          : 'bg-bg-card border-border hover:border-primary/40 shadow-card'
       }`}
     >
       <div className="flex items-center gap-3 overflow-hidden flex-1">
@@ -97,7 +97,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         )}
 
         {/* Serial number */}
-        <span className="text-xs font-mono font-medium text-txt-muted w-6 text-right flex-shrink-0 select-none">
+        <span className="text-mono-sm font-mono text-txt-muted w-6 text-right flex-shrink-0 select-none tabular-nums">
           {serialNumber}.
         </span>
 
@@ -106,17 +106,17 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           whileTap={{ scale: 0.85 }}
           transition={{ type: "spring", stiffness: 500, damping: 25 }}
           onClick={() => toggleTaskCompleted(task.id)}
-          className={`w-6 h-6 rounded-lg flex items-center justify-center border-2 transition-all duration-150 cursor-pointer flex-shrink-0 ${
+          className={`w-5 h-5 rounded-md flex items-center justify-center border-2 transition-all duration-150 cursor-pointer flex-shrink-0 ${
             task.completed
-              ? 'bg-emerald-600 border-emerald-600 text-white shadow-2xs'
-              : 'border-border hover:border-primary bg-bg-card'
+              ? 'bg-stitch-emerald border-stitch-emerald text-white shadow-2xs'
+              : 'border-border-interactive hover:border-primary bg-bg-card'
           }`}
           title={task.completed ? 'Mark incomplete' : 'Mark completed'}
           aria-label={task.completed ? 'Mark incomplete' : 'Mark completed'}
         >
           {task.completed ? (
             <svg 
-              className="w-4 h-4 stroke-white" 
+              className="w-3.5 h-3.5 stroke-white" 
               viewBox="0 0 24 24" 
               fill="none" 
               strokeWidth="3.5" 
@@ -136,7 +136,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         {/* Task Title */}
         <div className="flex-1 min-w-0 pr-2">
           <span
-            className={`text-sm sm:text-base font-sans font-medium transition-colors block break-words ${
+            className={`text-body-md font-medium transition-colors block break-words ${
               task.completed 
                 ? 'line-through text-txt-muted' 
                 : 'text-txt-primary'
@@ -153,16 +153,16 @@ export const TaskItem: React.FC<TaskItemProps> = ({
         {/* Due date badge */}
         {task.dueDate && (
           <div
-            className={`flex items-center gap-1.5 text-xs font-sans px-2.5 py-1 rounded-md font-medium border ${
+            className={`flex items-center gap-1.5 text-label-md px-2.5 py-0.5 rounded-full border tabular-nums ${
               isOverdue
-                ? 'bg-red-500/10 border-red-300 dark:border-red-900 text-red-700 dark:text-red-400 font-bold'
+                ? 'bg-stitch-rose-bg dark:bg-red-950/40 border-red-200 dark:border-red-900/60 text-red-700 dark:text-red-400 font-semibold'
                 : isDueToday
-                ? 'bg-amber-500/10 border-amber-300 dark:border-amber-900 text-amber-800 dark:text-amber-400 font-bold'
+                ? 'bg-stitch-amber-bg dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-300 font-semibold'
                 : 'bg-bg-subtle border-border text-txt-secondary'
             }`}
           >
             {isOverdue && <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />}
-            <Calendar className="w-3.5 h-3.5 flex-shrink-0 text-txt-muted" />
+            <Calendar className="w-3.5 h-3.5 flex-shrink-0 opacity-75" />
             <span>
               {isDueToday ? 'Today' : task.dueDate}
             </span>
@@ -171,17 +171,17 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
         {/* Priority tag */}
         {task.priority === 'high' && (
-          <span className="text-xs font-sans font-medium px-2 py-0.5 rounded-md bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/50">
+          <span className="text-label-sm font-semibold px-2.5 py-0.5 rounded-full bg-stitch-rose-bg dark:bg-red-950/40 text-red-700 dark:text-red-400 border border-red-200/70 dark:border-red-900/50">
             High
           </span>
         )}
         {task.priority === 'medium' && (
-          <span className="text-xs font-sans font-medium px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-400 border border-amber-200 dark:border-amber-900/50">
+          <span className="text-label-sm font-semibold px-2.5 py-0.5 rounded-full bg-stitch-amber-bg dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900/50">
             Medium
           </span>
         )}
         {task.priority === 'low' && (
-          <span className="text-xs font-sans font-medium px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50">
+          <span className="text-label-sm font-semibold px-2.5 py-0.5 rounded-full bg-stitch-blue-bg dark:bg-blue-950/40 text-primary dark:text-blue-300 border border-blue-200/70 dark:border-blue-900/50">
             Low
           </span>
         )}

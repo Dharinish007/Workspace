@@ -175,16 +175,16 @@ export const PageView: React.FC<PageViewProps> = ({
       <aside className="w-full lg:w-64 flex-shrink-0 space-y-4">
         <button
           onClick={onBackToOverview}
-          className="h-10 px-3 rounded-xl flex items-center gap-2 text-xs font-sans font-bold text-txt-secondary hover:text-primary hover:bg-bg-card border border-transparent hover:border-border transition-colors cursor-pointer"
+          className="h-10 px-3.5 rounded-full flex items-center gap-2 text-label-lg text-txt-secondary hover:text-primary hover:bg-bg-card border border-transparent hover:border-border transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>All Pages Overview</span>
         </button>
 
-        <div className="bg-bg-card border border-border rounded-2xl p-4 shadow-card space-y-1.5">
-          <div className="text-xs font-sans font-bold uppercase tracking-wider text-txt-muted px-2 py-1.5 flex items-center justify-between">
+        <div className="stitch-card p-4 space-y-1.5">
+          <div className="text-label-sm uppercase tracking-wider text-txt-muted px-2 py-1.5 flex items-center justify-between">
             <span>Pages</span>
-            <span className="text-xs bg-bg-subtle px-2 py-0.5 rounded-full text-txt-secondary font-mono font-bold border border-border">
+            <span className="text-label-sm bg-bg-subtle px-2 py-0.5 rounded-full text-txt-secondary font-mono font-bold border border-border tabular-nums">
               {activePages.length}
             </span>
           </div>
@@ -198,23 +198,26 @@ export const PageView: React.FC<PageViewProps> = ({
                 <button
                   key={p.id}
                   onClick={() => setSelectedPageId(p.id)}
-                  className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-sans font-medium transition-colors cursor-pointer ${
+                  className={`w-full min-h-[42px] flex items-center justify-between px-3 py-2 rounded-xl text-body-sm transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-primary-light text-primary font-bold shadow-2xs border border-primary/20'
-                      : 'text-txt-secondary hover:text-txt-primary hover:bg-bg-hover'
+                      ? 'bg-nav-activeBg text-nav-activeText font-semibold'
+                      : 'text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
                   }`}
                 >
                   <div className="flex items-center gap-3 truncate">
                     <div
-                      className="w-6 h-6 rounded-lg flex items-center justify-center text-white flex-shrink-0 shadow-2xs"
-                      style={{ backgroundColor: p.color }}
+                      className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
+                      style={{
+                        backgroundColor: `${p.color}1A`,
+                        color: p.color,
+                      }}
                     >
                       <IconRenderer name={p.icon} className="w-3.5 h-3.5" />
                     </div>
                     <span className="truncate">{p.name}</span>
                   </div>
                   {count > 0 && (
-                    <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-bg-card text-txt-muted border border-border">
+                    <span className="text-label-sm font-mono font-semibold px-2 py-0.5 rounded-full bg-bg-subtle text-txt-muted border border-border tabular-nums">
                       {count}
                     </span>
                   )}
@@ -223,12 +226,12 @@ export const PageView: React.FC<PageViewProps> = ({
             })}
           </div>
 
-          <hr className="my-2 border-border" />
+          <hr className="my-2 border-border/70" />
 
           {/* Archived Link */}
           <button
             onClick={onOpenArchived}
-            className="w-full h-10 flex items-center gap-2.5 px-3.5 rounded-xl text-xs font-sans font-semibold text-txt-muted hover:text-txt-primary hover:bg-bg-hover transition-colors cursor-pointer"
+            className="w-full h-10 flex items-center gap-2.5 px-3 rounded-xl text-label-md text-txt-muted hover:text-txt-primary hover:bg-bg-hover transition-colors cursor-pointer"
           >
             <Archive className="w-4 h-4 text-txt-muted" />
             <span>Archived Pages</span>
@@ -239,49 +242,53 @@ export const PageView: React.FC<PageViewProps> = ({
       {/* Main Page Content */}
       <div className="flex-1 space-y-6 min-w-0">
         {/* Page Header */}
-        <div className="bg-bg-card border border-border rounded-2xl p-6 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="stitch-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shadow-sm flex-shrink-0"
-              style={{ backgroundColor: currentPage.color }}
+              className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0"
+              style={{
+                backgroundColor: `${currentPage.color}1A`,
+                color: currentPage.color,
+              }}
             >
               <IconRenderer name={currentPage.icon} className="w-7 h-7" />
             </motion.div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h1 className="text-[26px] sm:text-[28px] font-bold text-txt-primary tracking-tight">{currentPage.name}</h1>
+                <h1 className="text-headline-lg text-txt-primary tracking-tight">{currentPage.name}</h1>
                 <motion.button
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setIsPageModalOpen(true)}
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-bg-subtle transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-txt-muted hover:text-txt-primary hover:bg-bg-subtle transition-colors cursor-pointer"
                   title="Edit page name, icon, or color"
                   aria-label="Edit page"
                 >
                   <Edit3 className="w-4 h-4" />
                 </motion.button>
               </div>
-              <p className="text-[13px] sm:text-[14px] font-sans text-txt-secondary font-medium mt-1">
+              <p className="text-body-sm text-txt-secondary font-medium mt-1 tabular-nums">
                 {totalTasks} total tasks · {completedTasks} completed ({progressPercent}%)
               </p>
               {/* Progress Bar */}
-              <div className="w-48 sm:w-64 h-2 bg-bg-subtle rounded-full mt-2.5 overflow-hidden border border-border">
+              <div className="w-48 sm:w-64 h-1.5 bg-bg-subtle rounded-full mt-2.5 overflow-hidden">
                 <motion.div
-                  className="h-full bg-emerald-600 dark:bg-emerald-500 rounded-full"
+                  className="h-full rounded-full"
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  style={{ backgroundColor: currentPage.color }}
                 />
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
             <motion.button
               whileTap={{ scale: 0.95 }}
               onClick={() => archivePage(currentPage.id)}
-              className="h-10 px-4 text-xs font-sans font-bold text-txt-secondary hover:text-txt-primary bg-bg-subtle hover:bg-bg-hover border border-border rounded-xl flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+              className="px-4 py-2 rounded-full text-label-lg text-txt-secondary hover:text-txt-primary bg-bg-subtle hover:bg-bg-hover border border-border flex items-center gap-2 transition-colors cursor-pointer"
               title="Archive page"
             >
               <Archive className="w-4 h-4 text-txt-muted" />
@@ -294,13 +301,14 @@ export const PageView: React.FC<PageViewProps> = ({
               transition={{ type: "spring", stiffness: 500, damping: 25 }}
               onClick={() => {
                 setTaskToEdit(null);
+                setMoveTaskModalTarget(null);
                 setIsTaskModalOpen(true);
               }}
-              className="h-10 px-4 text-xs font-sans font-bold text-white bg-primary hover:bg-primary-hover rounded-xl flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+              className="px-5 py-2 rounded-full text-label-lg text-white bg-primary hover:bg-primary-hover flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Task</span>
-              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-xs font-mono font-bold bg-white/20 text-white rounded-md">
+              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 text-mono-sm font-mono bg-white/20 text-white rounded-md">
                 N
               </kbd>
             </motion.button>
@@ -310,7 +318,7 @@ export const PageView: React.FC<PageViewProps> = ({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => navigate('/settings?tab=todo')}
-              className="h-10 w-10 bg-bg-card border border-border hover:bg-bg-hover text-txt-secondary hover:text-txt-primary rounded-xl flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+              className="w-10 h-10 bg-bg-subtle border border-border hover:bg-bg-hover text-txt-secondary hover:text-txt-primary rounded-full flex items-center justify-center transition-colors cursor-pointer"
               title="To-Do Settings"
               aria-label="To-Do Settings"
             >
@@ -320,41 +328,71 @@ export const PageView: React.FC<PageViewProps> = ({
         </div>
 
         {/* Filter Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="flex flex-wrap items-center gap-2">
           {[
-            { id: 'all' as TaskFilter, label: 'All Tasks', count: filterCounts.all },
-            { id: 'open' as TaskFilter, label: 'Open', count: filterCounts.open },
-            { id: 'important' as TaskFilter, label: 'Important ⭐', count: filterCounts.important },
-            { id: 'completed' as TaskFilter, label: 'Completed', count: filterCounts.completed },
-            { id: 'today' as TaskFilter, label: 'Today', count: filterCounts.today },
-          ].map(f => (
-            <motion.button
-              key={f.id}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setActiveFilter(f.id)}
-              className={`h-9 px-4 rounded-full text-xs font-sans flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer shadow-2xs ${
-                activeFilter === f.id
-                  ? 'bg-primary text-white shadow-xs font-bold ring-1 ring-primary-hover/50'
-                  : 'bg-bg-card hover:bg-bg-hover text-txt-secondary border border-border font-semibold'
-              }`}
-            >
-              <span>{f.label}</span>
-              <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
-                activeFilter === f.id ? 'bg-white/20 text-white' : 'bg-bg-subtle text-txt-secondary border border-border'
-              }`}>
-                {f.count}
-              </span>
-            </motion.button>
-          ))}
+            {
+              id: 'all' as TaskFilter,
+              label: 'All Tasks',
+              count: filterCounts.all,
+              badgeClass: 'bg-bg-subtle text-txt-secondary',
+            },
+            {
+              id: 'open' as TaskFilter,
+              label: 'Open',
+              count: filterCounts.open,
+              badgeClass: 'bg-stitch-amber-bg text-amber-700 dark:bg-amber-950/40 dark:text-amber-300',
+            },
+            {
+              id: 'important' as TaskFilter,
+              label: 'Important',
+              count: filterCounts.important,
+              badgeClass: 'bg-stitch-rose-bg text-rose-700 dark:bg-rose-950/40 dark:text-rose-300',
+            },
+            {
+              id: 'completed' as TaskFilter,
+              label: 'Completed',
+              count: filterCounts.completed,
+              badgeClass: 'bg-stitch-emerald-bg text-stitch-emerald dark:bg-emerald-950/40 dark:text-emerald-300',
+            },
+            {
+              id: 'today' as TaskFilter,
+              label: 'Today',
+              count: filterCounts.today,
+              badgeClass: 'bg-stitch-blue-bg text-primary dark:bg-blue-950/40 dark:text-blue-300',
+            },
+          ].map(f => {
+            const isActive = activeFilter === f.id;
+            return (
+              <motion.button
+                key={f.id}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setActiveFilter(f.id)}
+                className={`px-4 py-1.5 rounded-full text-label-lg flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'stitch-card text-txt-secondary hover:text-txt-primary hover:border-border-interactive'
+                }`}
+              >
+                <span>{f.label}</span>
+                <span
+                  className={`text-label-sm tabular-nums px-2 py-0.5 rounded-full ${
+                    isActive ? 'bg-bg-card text-primary' : f.badgeClass
+                  }`}
+                >
+                  {f.count}
+                </span>
+              </motion.button>
+            );
+          })}
         </div>
 
         {/* Task List */}
         <div className="space-y-2.5">
           {sortedTasks.length === 0 ? (
-            <div className="bg-bg-card border border-border rounded-2xl p-12 text-center shadow-card">
+            <div className="stitch-card p-12 text-center">
               <CheckSquare className="w-10 h-10 text-txt-muted mx-auto mb-3 opacity-60" />
-              <h3 className="text-lg font-bold text-txt-primary">No tasks in this view</h3>
-              <p className="text-xs sm:text-sm font-sans text-txt-muted mt-1 max-w-sm mx-auto">
+              <h3 className="text-title-lg text-txt-primary">No tasks in this view</h3>
+              <p className="text-body-sm text-txt-muted mt-1 max-w-sm mx-auto">
                 {activeFilter === 'all'
                   ? 'Get started by creating your first task in this page.'
                   : `No tasks match the "${activeFilter}" filter.`}
@@ -364,9 +402,10 @@ export const PageView: React.FC<PageViewProps> = ({
                 whileTap={{ scale: 0.96 }}
                 onClick={() => {
                   setTaskToEdit(null);
+                  setMoveTaskModalTarget(null);
                   setIsTaskModalOpen(true);
                 }}
-                className="mt-5 h-10 px-5 bg-primary text-white text-xs font-sans font-bold rounded-xl inline-flex items-center gap-2 shadow-xs hover:bg-primary-hover cursor-pointer transition-colors"
+                className="mt-5 px-5 py-2.5 bg-primary text-white text-label-lg rounded-full inline-flex items-center gap-2 shadow-sm hover:bg-primary-hover cursor-pointer transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Task</span>
@@ -384,10 +423,12 @@ export const PageView: React.FC<PageViewProps> = ({
                   onDragOver={handleDragOver}
                   onDrop={handleDrop}
                   onEdit={t => {
+                    setMoveTaskModalTarget(null);
                     setTaskToEdit(t);
                     setIsTaskModalOpen(true);
                   }}
                   onMove={t => {
+                    setTaskToEdit(null);
                     setMoveTaskModalTarget(t);
                     setIsTaskModalOpen(true);
                   }}
@@ -405,9 +446,10 @@ export const PageView: React.FC<PageViewProps> = ({
               whileTap={{ scale: 0.98 }}
               onClick={() => {
                 setTaskToEdit(null);
+                setMoveTaskModalTarget(null);
                 setIsTaskModalOpen(true);
               }}
-              className="w-full h-12 border border-dashed border-border hover:border-primary rounded-xl text-sm font-sans font-bold text-txt-secondary hover:text-primary bg-bg-card hover:bg-bg-hover flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-2xs"
+              className="w-full h-12 border border-dashed border-border hover:border-primary rounded-card text-label-lg text-txt-secondary hover:text-primary bg-bg-card hover:bg-bg-hover flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add another task to {currentPage.name}</span>
@@ -422,6 +464,7 @@ export const PageView: React.FC<PageViewProps> = ({
         onClose={() => {
           setIsTaskModalOpen(false);
           setTaskToEdit(null);
+          setMoveTaskModalTarget(null);
         }}
         taskToEdit={taskToEdit || moveTaskModalTarget}
         defaultPageId={pageId}

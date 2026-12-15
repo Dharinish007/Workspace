@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   openDB, 
@@ -43,6 +43,10 @@ export interface ToastInfo {
 interface WorkspaceContextType {
   // State
   isInitialized: boolean;
+  loadProgress: number;
+  loadStage: string;
+  isNotesLoaded: boolean;
+  isJournalLoaded: boolean;
   pages: Page[];
   tasks: Task[];
   habits: Habit[];
@@ -58,6 +62,7 @@ interface WorkspaceContextType {
   highlightedTaskId: string | null;
   highlightedHabitId: string | null;
   isSearchOpen: boolean;
+  isAIDrawerOpen: boolean;
   isSidebarCollapsed: boolean;
   isMobileSidebarOpen: boolean;
   toast: ToastInfo | null;
@@ -70,6 +75,7 @@ interface WorkspaceContextType {
   setHighlightedTaskId: (taskId: string | null) => void;
   setHighlightedHabitId: (habitId: string | null) => void;
   setIsSearchOpen: (open: boolean) => void;
+  setIsAIDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setIsSidebarCollapsed: (collapsed: boolean | ((prev: boolean) => boolean)) => void;
   setIsMobileSidebarOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   toggleSidebar: () => void;
@@ -79,6 +85,8 @@ interface WorkspaceContextType {
 
   // Actions
   refreshAll: () => Promise<void>;
+  ensureNotesLoaded: () => Promise<void>;
+  ensureJournalLoaded: () => Promise<void>;
   showToast: (message: string, actionLabel?: string, onAction?: () => void, type?: ToastInfo['type']) => void;
   clearToast: () => void;
   undo: () => Promise<void>;
@@ -191,6 +199,14 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const location = useLocation();
 
   const [isInitialized, setIsInitialized] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(15);
+  const [loadStage, setLoadStage] = useState('Starting workspace...');
+  const [isNotesLoaded, setIsNotesLoaded] = useState(false);
+  const [isJournalLoaded, setIsJournalLoaded] = useState(false);
+  const notesLoadPromiseRef = useRef<Promise<void> | null>(null);
+  const journalLoadPromiseRef = useRef<Promise<void> | null>(null);
+  const notesLoadedRef = useRef(false);
+  const journalLoadedRef = useRef(false);
   const [pages, setPages] = useState<Page[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -280,6 +296,9 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
   const [highlightedHabitId, setHighlightedHabitId] = useState<string | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAIDrawerOpen, setIsAIDrawerOpen] = useState(false);
+  const syncClientIdRef = useRef<string>(generateUUID());
+  const suppressSyncPushRef = useRef<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsedState] = useState<boolean>(() => {
     try {
       return localStorage.getItem('sidebar_collapsed') === 'true';
@@ -376,6 +395,12 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setJournalEntries(data.journalEntries);
       setNotes(data.notes);
       setSettings(data.settings);
+      notesLoadedRef.current = true;
+      journalLoadedRef.current = true;
+      setIsNotesLoaded(true);
+      setIsJournalLoaded(true);
+      setLoadProgress(100);
+      setLoadStage('Ready');
       setIsInitialized(true);
 
       // Apply appearance settings to document element
@@ -386,9 +411,99 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   }, []);
 
+  const ensureNotesLoaded = useCallback(async () => {
+    if (notesLoadedRef.current) return;
+    if (notesLoadPromiseRef.current) {
+      return notesLoadPromiseRef.current;
+    }
+
+    const promise = (async () => {
+      try {
+        let loaded = await Repository.getAllNotes();
+        if (loaded.length === 0) {
+          loaded = await Repository.seedSampleNotesIfEmpty();
+        }
+        setNotes(loaded);
+        notesLoadedRef.current = true;
+        setIsNotesLoaded(true);
+      } finally {
+        notesLoadPromiseRef.current = null;
+      }
+    })();
+
+    notesLoadPromiseRef.current = promise;
+    return promise;
+  }, []);
+
+  const ensureJournalLoaded = useCallback(async () => {
+    if (journalLoadedRef.current) return;
+    if (journalLoadPromiseRef.current) {
+      return journalLoadPromiseRef.current;
+    }
+
+    const promise = (async () => {
+      try {
+        const entries = await Repository.getAllJournalEntries();
+        setJournalEntries(entries);
+        journalLoadedRef.current = true;
+        setIsJournalLoaded(true);
+      } finally {
+        journalLoadPromiseRef.current = null;
+      }
+    })();
+
+    journalLoadPromiseRef.current = promise;
+    return promise;
+  }, []);
+
   useEffect(() => {
-    refreshAll();
-  }, [refreshAll]);
+    let cancelled = false;
+
+    const initWorkspace = async () => {
+      try {
+        const core = await Repository.getCoreWorkspaceData((pct, stage) => {
+          if (!cancelled) {
+            setLoadProgress(pct);
+            setLoadStage(stage);
+          }
+        });
+        if (cancelled) return;
+
+        setPages(core.pages);
+        setTasks(core.tasks);
+        setHabits(core.habits);
+        setHabitLogs(core.habitLogs);
+        setEvents(core.events);
+        setDayColors(core.dayColors);
+        setSettings(core.settings);
+        if (core.todayJournalEntry) {
+          setJournalEntries([core.todayJournalEntry]);
+        }
+
+        try {
+          localStorage.setItem('my_workspace_default_landing', core.settings.general?.defaultLandingPage || 'dashboard');
+          localStorage.setItem('my_workspace_startup_behavior', core.settings.globalPreferences?.startupBehavior ?? 'landing_page');
+        } catch {
+          // Ignore storage errors
+        }
+
+        applyAppearanceToDom(core.settings.appearance);
+        setLoadProgress(90);
+        setLoadStage('Finalizing view...');
+        setIsInitialized(true);
+      } catch (err: unknown) {
+        if (cancelled) return;
+        console.error('Failed to initialize database:', err);
+        setErrorMessage(getErrorMessage(err) || 'Database initialization error');
+      }
+    };
+
+    void initWorkspace();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Undo function
   const undo = useCallback(async () => {
@@ -431,6 +546,11 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           e.preventDefault();
           return;
         }
+        if (isAIDrawerOpen) {
+          setIsAIDrawerOpen(false);
+          e.preventDefault();
+          return;
+        }
       }
 
       // 2. Ctrl/Cmd + B: Toggle sidebar
@@ -453,6 +573,13 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         return;
       }
 
+      // 4. Ctrl/Cmd + J: Global AI Assistant Drawer
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        setIsAIDrawerOpen(prev => !prev);
+        return;
+      }
+
       // 3. Ctrl/Cmd + Z: Undo last action
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
         // Only trigger global undo if not editing a rich text field
@@ -466,7 +593,93 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMobileSidebarOpen, isSearchOpen, toggleMobileSidebar, toggleSidebar, undo]);
+  }, [isMobileSidebarOpen, isSearchOpen, isAIDrawerOpen, toggleMobileSidebar, toggleSidebar, undo]);
+
+  // Companion server live sync bridge (SSE pull for external MCP edits + debounced push)
+  useEffect(() => {
+    if (!isInitialized || typeof window === 'undefined' || typeof EventSource === 'undefined') {
+      return;
+    }
+    let closed = false;
+    let source: EventSource | null = null;
+
+    const applyRemoteSnapshot = async () => {
+      try {
+        const { pullWorkspaceSnapshot } = await import('../ai/companionClient');
+        const remote = await pullWorkspaceSnapshot();
+        if (!remote || closed) return;
+        const hasRemoteData =
+          remote.snapshot.pages.length > 0 ||
+          remote.snapshot.tasks.length > 0 ||
+          remote.snapshot.events.length > 0 ||
+          remote.snapshot.habits.length > 0 ||
+          remote.snapshot.notes.length > 0;
+        if (!hasRemoteData && remote.revision === 0) return;
+        suppressSyncPushRef.current = true;
+        await Repository.applyExternalWorkspaceSnapshot(remote.snapshot);
+        await refreshAll();
+      } catch {
+        // Companion server may not be running; offline-first mode continues uninterrupted.
+      } finally {
+        setTimeout(() => {
+          suppressSyncPushRef.current = false;
+        }, 150);
+      }
+    };
+
+    try {
+      source = new EventSource('/api/sync/events');
+      source.addEventListener('workspace-updated', (ev: MessageEvent) => {
+        try {
+          const payload = JSON.parse(ev.data || '{}') as { source?: string };
+          if (payload.source && payload.source === syncClientIdRef.current) {
+            return;
+          }
+        } catch {
+          // ignore malformed payload
+        }
+        void applyRemoteSnapshot();
+      });
+    } catch {
+      // Ignore if EventSource unavailable
+    }
+
+    return () => {
+      closed = true;
+      source?.close();
+    };
+  }, [isInitialized, refreshAll]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (suppressSyncPushRef.current) return;
+
+    const timer = setTimeout(async () => {
+      if (suppressSyncPushRef.current) return;
+      try {
+        const [{ pushWorkspaceSnapshot }, allNotes] = await Promise.all([
+          import('../ai/companionClient'),
+          isNotesLoaded ? Promise.resolve(notes) : Repository.getAllNotes(),
+        ]);
+        await pushWorkspaceSnapshot(
+          {
+            pages,
+            tasks,
+            habits,
+            habitLogs,
+            events,
+            notes: allNotes,
+            updatedAt: nowISO(),
+          },
+          syncClientIdRef.current
+        );
+      } catch {
+        // Companion offline; ignore quietly
+      }
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [isInitialized, isNotesLoaded, pages, tasks, habits, habitLogs, events, notes]);
 
   // Navigation helpers
   const navigateToTask = useCallback((pageId: string, taskId: string) => {
@@ -1105,8 +1318,12 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     await Repository.reorderPinnedNotes(orderedIds);
   }, []);
 
-  const value = {
+  const value = useMemo(() => ({
     isInitialized,
+    loadProgress,
+    loadStage,
+    isNotesLoaded,
+    isJournalLoaded,
     pages,
     tasks,
     habits,
@@ -1122,6 +1339,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     highlightedTaskId,
     highlightedHabitId,
     isSearchOpen,
+    isAIDrawerOpen,
     isSidebarCollapsed,
     isMobileSidebarOpen,
     toast,
@@ -1132,6 +1350,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setHighlightedTaskId,
     setHighlightedHabitId,
     setIsSearchOpen,
+    setIsAIDrawerOpen,
     setIsSidebarCollapsed,
     setIsMobileSidebarOpen,
     toggleSidebar,
@@ -1139,6 +1358,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     navigateToTask,
     navigateToHabit,
     refreshAll,
+    ensureNotesLoaded,
+    ensureJournalLoaded,
     showToast,
     clearToast,
     undo,
@@ -1177,7 +1398,82 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     updateGlobalPreferences,
     updateModuleSettings,
     toggleTheme,
-  };
+  }), [
+    isInitialized,
+    loadProgress,
+    loadStage,
+    isNotesLoaded,
+    isJournalLoaded,
+    pages,
+    tasks,
+    habits,
+    habitLogs,
+    events,
+    dayColors,
+    journalEntries,
+    notes,
+    settings,
+    activeSection,
+    selectedPageId,
+    selectedDate,
+    highlightedTaskId,
+    highlightedHabitId,
+    isSearchOpen,
+    isAIDrawerOpen,
+    isSidebarCollapsed,
+    isMobileSidebarOpen,
+    toast,
+    errorMessage,
+    setActiveSection,
+    setSelectedPageId,
+    setSelectedDate,
+    setIsSidebarCollapsed,
+    toggleSidebar,
+    toggleMobileSidebar,
+    navigateToTask,
+    navigateToHabit,
+    refreshAll,
+    ensureNotesLoaded,
+    ensureJournalLoaded,
+    showToast,
+    clearToast,
+    undo,
+    createPage,
+    updatePage,
+    reorderPages,
+    archivePage,
+    restorePage,
+    deletePagePermanently,
+    createTask,
+    updateTask,
+    toggleTaskCompleted,
+    deleteTask,
+    moveTaskToPage,
+    reorderTasksInPage,
+    createHabit,
+    updateHabit,
+    deleteHabit,
+    toggleHabitLog,
+    createEvent,
+    updateEvent,
+    deleteEvent,
+    setDayColor,
+    removeDayColor,
+    createOrGetJournalEntry,
+    saveJournalEntry,
+    deleteJournalEntry,
+    createNote,
+    updateNote,
+    deleteNote,
+    reorderPinnedNotes,
+    refreshNotes,
+    updateSetting,
+    updateGeneralSettings,
+    updateAppearanceSettings,
+    updateGlobalPreferences,
+    updateModuleSettings,
+    toggleTheme,
+  ]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 };

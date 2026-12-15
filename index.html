@@ -8,13 +8,17 @@
     <title>My Workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
     <noscript>
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
     </noscript>
+    <script>
+      window.addEventListener('load', function () {
+        var link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800&family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+        document.head.appendChild(link);
+      }, { once: true });
+    </script>
     <script>
       try {
         var themeId = localStorage.getItem('my_workspace_theme_id');
@@ -30,9 +34,84 @@
         document.documentElement.setAttribute('data-bg-style', bgStyle === 'current' ? 'minimal' : bgStyle);
       } catch (e) {}
     </script>
+    <style>
+      #root:empty { display: none; }
+      .boot-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #F3F4F6;
+        color: #111827;
+        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        padding: 24px;
+      }
+      html[data-theme="dark"] .boot-shell {
+        background: #11131B;
+        color: #F3F4F6;
+      }
+      .boot-card {
+        width: 100%;
+        max-width: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .boot-badge {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #004AC6;
+        color: #FFFFFF;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .boot-row {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        opacity: 0.78;
+      }
+      .boot-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 9999px;
+        background: rgba(128, 128, 128, 0.2);
+        overflow: hidden;
+      }
+      .boot-bar {
+        width: 8%;
+        height: 100%;
+        border-radius: 9999px;
+        background: #004AC6;
+        animation: bootPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes bootPulse {
+        0%, 100% { width: 8%; opacity: 0.85; }
+        50% { width: 14%; opacity: 1; }
+      }
+    </style>
   </head>
   <body class="bg-bg-main text-txt-primary min-h-screen antialiased select-none md:select-auto font-sans">
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-shell">
+        <div class="boot-card">
+          <div class="boot-badge">W</div>
+          <div class="boot-row">
+            <span>Starting Workspace...</span>
+            <span>0%</span>
+          </div>
+          <div class="boot-track" role="progressbar" aria-label="Starting Workspace" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="boot-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import {
   closeDB,
   generateUUID, 
   nowISO, 
+  formatLocalDate,
   recordSnapshot, 
   seedInitialDataIfNeeded,
   DatabaseError 
@@ -1015,6 +1016,115 @@ export class Repository {
     return sampleNotes;
   }
 
+  /**
+   * Core-first startup loader: retrieves only the stores needed for initial
+   * shell + Today dashboard render, deferring notes and full journal history.
+   */
+  static async getCoreWorkspaceData(
+    onProgress?: (percent: number, stage: string) => void
+  ): Promise<{
+    pages: Page[];
+    tasks: Task[];
+    habits: Habit[];
+    habitLogs: HabitLog[];
+    events: CalendarEvent[];
+    dayColors: DayColor[];
+    settings: UserSettings;
+    todayJournalEntry: JournalEntry | null;
+  }> {
+    onProgress?.(20, 'Opening local database...');
+    const db = await openDB();
+    onProgress?.(35, 'Checking workspace setup...');
+    await seedInitialDataIfNeeded(db);
+    const todayStr = formatLocalDate(new Date());
+
+    onProgress?.(55, 'Loading tasks, habits & calendar...');
+    return new Promise((resolve, reject) => {
+      const stores = ['pages', 'tasks', 'habits', 'habitLogs', 'events', 'dayColors', 'settings', 'journalEntries'];
+      const tx = db.transaction(stores, 'readonly');
+
+      const pagesReq = tx.objectStore('pages').getAll();
+      const tasksReq = tx.objectStore('tasks').getAll();
+      const habitsReq = tx.objectStore('habits').getAll();
+      const habitLogsReq = tx.objectStore('habitLogs').getAll();
+      const eventsReq = tx.objectStore('events').getAll();
+      const dayColorsReq = tx.objectStore('dayColors').getAll();
+      const settingsReq = tx.objectStore('settings').getAll();
+      const todayJournalReq = tx.objectStore('journalEntries').get(todayStr);
+
+      tx.oncomplete = () => {
+        try {
+          onProgress?.(85, 'Preparing workspace view...');
+          const pages = (pagesReq.result as Page[]) || [];
+          pages.sort((a, b) => a.order - b.order);
+
+          const settingsResults = (settingsReq.result as { key: string; value: any }[]) || [];
+          const rawMap: Record<string, any> = {};
+          settingsResults.forEach(r => { rawMap[r.key] = r.value; });
+
+          resolve({
+            pages,
+            tasks: (tasksReq.result as Task[]) || [],
+            habits: (habitsReq.result as Habit[]) || [],
+            habitLogs: (habitLogsReq.result as HabitLog[]) || [],
+            events: (eventsReq.result as CalendarEvent[]) || [],
+            dayColors: (dayColorsReq.result as DayColor[]) || [],
+            settings: mergeWithDefaultSettings(rawMap),
+            todayJournalEntry: (todayJournalReq.result as JournalEntry) || null,
+          });
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  /**
+   * Deferred secondary loader: retrieves full journal history and notes
+   * after initial workspace paint.
+   */
+  static async getDeferredWorkspaceData(): Promise<{
+    journalEntries: JournalEntry[];
+    notes: Note[];
+  }> {
+    const db = await openDB();
+
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['journalEntries', 'notes'], 'readonly');
+      const journalReq = tx.objectStore('journalEntries').getAll();
+      const notesReq = tx.objectStore('notes').getAll();
+
+      tx.oncomplete = async () => {
+        try {
+          const journalEntries = (journalReq.result as JournalEntry[]) || [];
+          journalEntries.sort((a, b) => b.date.localeCompare(a.date));
+
+          let notes = (notesReq.result as Note[]) || [];
+          if (notes.length === 0) {
+            notes = await Repository.seedSampleNotesIfEmpty();
+          } else {
+            notes.sort((a, b) => {
+              if (a.pinned && b.pinned) {
+                return (a.pinnedOrder ?? 0) - (b.pinnedOrder ?? 0);
+              }
+              if (a.pinned) return -1;
+              if (b.pinned) return 1;
+              return b.updatedAt.localeCompare(a.updatedAt);
+            });
+          }
+
+          resolve({ journalEntries, notes });
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
   // --- SETTINGS ---
   /**
    * High-performance batched loader that retrieves all initial workspace entities
@@ -1360,6 +1470,46 @@ export class Repository {
         });
       };
       tx.onerror = () => reject(new DatabaseError('Import transaction failed', tx.error));
+    });
+  }
+
+  /**
+   * Applies a synced snapshot from the local companion store (e.g. external MCP edits)
+   * without overwriting local settings, day colors, timer sessions, or undo snapshots.
+   */
+  static async applyExternalWorkspaceSnapshot(snapshot: {
+    pages?: Page[];
+    tasks?: Task[];
+    habits?: Habit[];
+    habitLogs?: HabitLog[];
+    events?: CalendarEvent[];
+    notes?: Note[];
+    journalEntries?: JournalEntry[];
+  }): Promise<void> {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const storeNames: string[] = ['pages', 'tasks', 'habits', 'habitLogs', 'events', 'notes'];
+      if (Array.isArray(snapshot.journalEntries) && snapshot.journalEntries.length > 0) {
+        storeNames.push('journalEntries');
+      }
+      const tx = db.transaction(storeNames, 'readwrite');
+      const syncStore = <T>(name: string, items?: T[]) => {
+        if (!Array.isArray(items)) return;
+        const s = tx.objectStore(name);
+        s.clear();
+        items.forEach((item) => s.put(item));
+      };
+      syncStore('pages', snapshot.pages);
+      syncStore('tasks', snapshot.tasks);
+      syncStore('habits', snapshot.habits);
+      syncStore('habitLogs', snapshot.habitLogs);
+      syncStore('events', snapshot.events);
+      syncStore('notes', snapshot.notes);
+      if (Array.isArray(snapshot.journalEntries) && snapshot.journalEntries.length > 0) {
+        syncStore('journalEntries', snapshot.journalEntries);
+      }
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(new DatabaseError('External sync apply failed', tx.error));
     });
   }
 }

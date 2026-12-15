@@ -143,35 +143,35 @@ export const DayView: React.FC<DayViewProps> = ({
   timedItems.sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   return (
-    <div className="space-y-4 font-sans">
+    <div className="space-y-6 font-sans">
       {/* Top Header */}
-      <div 
+      <div
         style={getDayCellBackgroundStyle(dayColorEntry?.color, isDark)}
-        className="bg-bg-card border border-border rounded-2xl p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+        className="stitch-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <motion.button
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.92 }}
             onClick={onBackToMonth}
-            className="w-10 h-10 rounded-xl bg-bg-subtle hover:bg-bg-hover text-txt-secondary hover:text-txt-primary border border-border flex items-center justify-center transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-bg-subtle hover:bg-bg-hover text-txt-secondary hover:text-txt-primary border border-border flex items-center justify-center transition-colors cursor-pointer"
             title="Back to Month View"
             aria-label="Back to Month View"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
           </motion.button>
           <div>
-            <h2 className="text-[24px] sm:text-[26px] font-bold text-txt-primary tracking-tight">{formattedFullDate}</h2>
-            <p className="text-[13px] text-txt-muted">
+            <h2 className="text-headline-md sm:text-headline-lg text-txt-primary tracking-tight">{formattedFullDate}</h2>
+            <p className="text-body-sm text-txt-muted tabular-nums">
               {allDayItems.length} all-day items · {timedItems.length} timed events
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <motion.button
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.96 }}
             onClick={() => onOpenDayColorPicker(dateStr)}
-            className="h-10 px-4 text-xs font-semibold text-txt-secondary hover:text-txt-primary bg-bg-card hover:bg-bg-hover border border-border-interactive/70 hover:border-primary rounded-xl flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+            className="h-10 px-4 text-label-lg text-txt-secondary hover:text-txt-primary bg-bg-subtle hover:bg-bg-hover border border-border rounded-full flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Set Day Background Color"
             aria-label="Set Day Background Color"
           >
@@ -180,11 +180,9 @@ export const DayView: React.FC<DayViewProps> = ({
           </motion.button>
 
           <motion.button
-            whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 500, damping: 25 }}
             onClick={() => onOpenCreateEvent(dateStr)}
-            className="px-4 py-2 text-xs font-bold text-white bg-primary hover:bg-primary-hover rounded-xl flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+            className="h-10 px-5 text-label-lg text-white bg-primary hover:bg-primary-hover rounded-full flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Event</span>
@@ -194,10 +192,10 @@ export const DayView: React.FC<DayViewProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column: All-Day Section */}
-        <div className="bg-bg-card border border-border rounded-2xl p-5 shadow-card space-y-3">
-          <h3 className="text-base font-serif font-bold text-txt-primary flex items-center justify-between border-b border-border pb-2 tracking-tight">
+        <div className="stitch-card p-5 space-y-3">
+          <h3 className="text-title-md text-txt-primary flex items-center justify-between border-b border-border pb-2.5 tracking-tight">
             <span>All-Day Activities</span>
-            <span className="text-xs font-mono text-txt-muted">{allDayItems.length}</span>
+            <span className="text-label-md font-mono tabular-nums text-txt-muted">{allDayItems.length}</span>
           </h3>
 
           <div className="space-y-2">
@@ -242,10 +240,10 @@ export const DayView: React.FC<DayViewProps> = ({
         </div>
 
         {/* Right 2 Columns: Chronological Timed Schedule */}
-        <div className="lg:col-span-2 bg-bg-card border border-border rounded-2xl p-5 shadow-card space-y-4">
-          <h3 className="text-base font-serif font-bold text-txt-primary flex items-center justify-between border-b border-border pb-2 tracking-tight">
+        <div className="lg:col-span-2 stitch-card p-5 space-y-4">
+          <h3 className="text-title-md text-txt-primary flex items-center justify-between border-b border-border pb-2.5 tracking-tight">
             <span>Timeline Schedule</span>
-            <span className="text-xs font-mono text-txt-muted">{timedItems.length} scheduled</span>
+            <span className="text-label-md font-mono tabular-nums text-txt-muted">{timedItems.length} scheduled</span>
           </h3>
 
           <div className="space-y-3">

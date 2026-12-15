@@ -65,7 +65,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
   const todayStr = formatLocalDate(new Date());
 
   return (
-    <div className="bg-bg-card border border-border rounded-2xl overflow-hidden shadow-card transition-all duration-200">
+    <section className="stitch-card overflow-hidden transition-all duration-200">
       <div className="grid grid-cols-1 sm:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-border">
         {weekDays.map(dayInfo => {
           const isToday = dayInfo.dateStr === todayStr;
@@ -144,19 +144,25 @@ export const WeekView: React.FC<WeekViewProps> = ({
             <div
               key={dayInfo.dateStr}
               style={getDayCellBackgroundStyle(dayColorEntry?.color, isDark)}
-              className="min-h-[240px] p-3 flex flex-col justify-between group hover:bg-bg-hover/15 transition-colors relative"
+              className={`min-h-[260px] p-3.5 flex flex-col justify-between group transition-colors relative ${
+                isToday ? 'bg-primary-light/30' : 'hover:bg-bg-hover/25'
+              }`}
             >
               <div>
                 {/* Header */}
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-border/60">
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-border/70">
                   <div>
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-txt-muted block">
+                    <span
+                      className={`text-label-sm uppercase tracking-wider block ${
+                        isToday ? 'text-primary font-semibold' : 'text-txt-muted'
+                      }`}
+                    >
                       {dayInfo.dayName}
                     </span>
                     <span
-                      className={`text-base font-mono font-semibold inline-flex items-center justify-center w-7 h-7 rounded-full mt-0.5 transition-all ${
-                        isToday 
-                          ? 'bg-primary text-white shadow-xs font-bold' 
+                      className={`text-title-md tabular-nums inline-flex items-center justify-center w-7 h-7 rounded-full mt-1 transition-all ${
+                        isToday
+                          ? 'bg-primary text-white shadow-xs font-semibold'
                           : 'text-txt-primary'
                       }`}
                     >
@@ -249,6 +255,6 @@ export const WeekView: React.FC<WeekViewProps> = ({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

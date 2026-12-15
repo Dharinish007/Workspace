@@ -16,6 +16,8 @@ export const SearchModal: React.FC = () => {
     events, 
     journalEntries,
     notes,
+    ensureNotesLoaded,
+    ensureJournalLoaded,
     navigateToTask, 
     navigateToHabit,
     setActiveSection,
@@ -28,11 +30,13 @@ export const SearchModal: React.FC = () => {
 
   useEffect(() => {
     if (isSearchOpen) {
+      void ensureNotesLoaded();
+      void ensureJournalLoaded();
       setQuery('');
       setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [isSearchOpen]);
+  }, [isSearchOpen, ensureNotesLoaded, ensureJournalLoaded]);
 
   const trimmedQuery = query.trim().toLowerCase();
 

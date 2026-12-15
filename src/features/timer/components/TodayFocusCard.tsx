@@ -19,71 +19,75 @@ export const TodayFocusCard: React.FC<TodayFocusCardProps> = ({
     ? Math.min(100, Math.round((totalMinutes / goalMinutes) * 100))
     : null;
 
+  const totalSessions = summary.pomodoroCount + summary.stopwatchCount;
+
   return (
-    <div className="bg-bg-card border border-border rounded-card p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all flex flex-col justify-between space-y-4">
-      <div className="flex items-center justify-between border-b border-border pb-3">
+    <section className="stitch-card p-6 sm:p-8 flex flex-col justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+          <span className="w-8 h-8 rounded-full bg-stitch-emerald-bg text-stitch-emerald flex items-center justify-center shrink-0">
             <BarChart2 className="w-4 h-4" />
-          </div>
-          <h2 className="text-sm sm:text-base font-semibold text-txt-primary font-sans tracking-tight">
+          </span>
+          <h2 className="text-title-md text-txt-primary tracking-tight">
             Today's Focus
           </h2>
         </div>
 
         {goalMinutes && progressPercent !== null && (
-          <div className="flex items-center gap-1 text-xs font-medium text-txt-secondary bg-bg-subtle border border-border px-2 py-0.5 rounded-md">
-            <Flame className="w-3 h-3 text-primary" />
+          <div className="inline-flex items-center gap-1 text-label-sm text-stitch-emerald bg-stitch-emerald-bg px-2.5 py-0.5 rounded-full">
+            <Flame className="w-3 h-3" />
             <span>{progressPercent}% of Goal</span>
           </div>
         )}
       </div>
 
-      <div className="flex items-baseline justify-between">
-        <div>
-          <div className="text-2xl sm:text-3xl font-mono font-bold text-txt-primary tracking-tight leading-none">
+      <div className="flex flex-wrap items-baseline gap-6">
+        <div className="flex items-baseline gap-1.5">
+          <span className="metric-primary text-stitch-emerald">
             {formatDurationHuman(summary.totalActiveMs)}
-          </div>
-          <div className="text-xs text-txt-muted mt-1">
-            Total focus time today
-          </div>
+          </span>
+          <span className="metric-secondary text-txt-secondary">focused</span>
         </div>
 
-        <div className="text-right space-y-1 text-xs text-txt-secondary font-medium">
-          <div className="flex items-center justify-end gap-1.5">
-            <Target className="w-3.5 h-3.5 text-primary" />
-            <span className="font-semibold text-txt-primary">{summary.pomodoroCount}</span>
-            <span>Pomodoro {summary.pomodoroCount === 1 ? 'session' : 'sessions'}</span>
-          </div>
-
-          <div className="flex items-center justify-end gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-txt-secondary" />
-            <span className="font-semibold text-txt-primary">{summary.stopwatchCount}</span>
-            <span>Stopwatch {summary.stopwatchCount === 1 ? 'session' : 'sessions'}</span>
-          </div>
+        <div className="flex items-baseline gap-1.5">
+          <span className="metric-primary text-primary">
+            {totalSessions}
+          </span>
+          <span className="metric-secondary text-txt-secondary">
+            {totalSessions === 1 ? 'session completed' : 'sessions completed'}
+          </span>
         </div>
       </div>
 
-      {/* Progress Bar (if goal configured in settings) */}
+      {/* Breakdown & Progress Bar (if goal configured in settings) */}
       {goalMinutes && goalMinutes > 0 ? (
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center justify-between text-xs text-txt-muted font-medium">
+        <div className="space-y-1.5 pt-2 border-t border-border/80">
+          <div className="flex items-center justify-between text-label-md text-txt-muted">
             <span>Daily Goal ({goalMinutes} min)</span>
-            <span className="tabular-nums font-mono font-semibold text-txt-primary">{totalMinutes} / {goalMinutes} min</span>
+            <span className="tabular-nums font-semibold text-txt-primary">{totalMinutes} / {goalMinutes} min</span>
           </div>
           <div className="w-full h-2 rounded-full bg-bg-subtle overflow-hidden border border-border">
             <div
-              className="h-full bg-primary rounded-full transition-all duration-300"
+              className="h-full bg-stitch-emerald rounded-full transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
         </div>
       ) : (
-        <div className="text-xs text-txt-muted border-t border-border pt-2 flex items-center justify-between">
-          <span>Set a daily focus goal in Settings</span>
-          <span className="font-medium text-txt-secondary">{summary.sessions.length} sessions logged</span>
+        <div className="text-label-md text-txt-muted border-t border-border/80 pt-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1">
+              <Target className="w-3.5 h-3.5 text-primary" />
+              <span>{summary.pomodoroCount} Pomodoro</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-txt-secondary" />
+              <span>{summary.stopwatchCount} Stopwatch</span>
+            </span>
+          </div>
+          <span>Set a daily goal in Settings</span>
         </div>
       )}
-    </div>
+    </section>
   );
 };

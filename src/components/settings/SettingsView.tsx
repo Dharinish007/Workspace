@@ -7,36 +7,41 @@ export const SettingsView: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
-      {/* Top Header */}
-      <div className="flex items-center justify-between pb-4 border-b border-border">
-        <div className="flex items-center gap-3">
+    <div className="p-6 md:p-8 lg:p-10 max-w-6xl mx-auto flex flex-col gap-8">
+      {/* Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-border">
+        <div className="flex items-center gap-4">
           <button
+            type="button"
             onClick={() => navigate(-1)}
-            className="p-2 rounded-lg text-txt-secondary hover:text-txt-primary hover:bg-bg-hover border border-transparent hover:border-border transition-colors cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full stitch-card text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer active:scale-[0.98]"
             title="Go back"
             aria-label="Go back"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <div className="p-2 rounded-lg bg-bg-subtle border border-border text-primary">
-            <Sliders className="w-5 h-5" />
-          </div>
-
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight font-sans">
+          <div className="flex flex-col gap-1">
+            <span className="text-label-sm text-primary uppercase tracking-widest">
+              Preferences
+            </span>
+            <h1 className="text-display-lg text-txt-primary tracking-tight">
               Settings
             </h1>
-            <p className="text-xs sm:text-sm text-txt-muted mt-0.5 font-sans">
+            <p className="text-body-sm text-txt-secondary">
               Preferences, appearance, module configurations, and local storage
             </p>
           </div>
         </div>
-      </div>
+
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full stitch-card text-label-md text-txt-secondary">
+          <Sliders className="w-4 h-4 text-primary" />
+          <span>Local Workspace</span>
+        </div>
+      </header>
 
       {/* Main Settings Card */}
-      <div className="bg-bg-card border border-border shadow-card rounded-card p-4 sm:p-6 lg:p-8">
+      <div className="stitch-card p-5 sm:p-6 lg:p-8">
         <SettingsContent />
       </div>
     </div>

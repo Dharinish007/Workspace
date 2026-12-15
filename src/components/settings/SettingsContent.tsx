@@ -40,6 +40,7 @@ import {
   Trash2,
   RefreshCw
 } from 'lucide-react';
+import { AIProvidersSettings } from '../ai/AIProvidersSettings';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ThemeMode, 
@@ -73,6 +74,7 @@ export type SettingsTab =
   | 'timer' 
   | 'calendar' 
   | 'journal_notes' 
+  | 'ai'
   | 'backup' 
   | 'privacy';
 
@@ -155,6 +157,12 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
     title: 'DATA & PRIVACY',
     items: [
       {
+        id: 'ai',
+        label: 'AI & MCP',
+        icon: Sparkles,
+        description: 'NVIDIA NIM, OpenRouter, custom OpenAI-compatible providers, and Claude MCP bridge.',
+      },
+      {
         id: 'backup',
         label: 'Backup & Restore',
         icon: Download,
@@ -236,6 +244,8 @@ const SETTINGS_SEARCH_INDEX: SearchableSetting[] = [
   { id: 'jn_view', tab: 'journal_notes', category: 'Journal & Notes', title: 'Notes View Mode & Sort', description: 'List or Grid card layout and sorting options for notes', keywords: ['notes view mode', 'notes sort', 'grid', 'list', 'recent'] },
   { id: 'jn_prev', tab: 'journal_notes', category: 'Journal & Notes', title: 'Markdown Live Preview', description: 'Render markdown formatting in real-time note editor', keywords: ['markdown preview', 'markdown', 'notes editor'] },
 
+  { id: 'ai_prov', tab: 'ai', category: 'AI & MCP', title: 'AI Providers & MCP Bridge', description: 'Configure NVIDIA NIM, OpenRouter, custom OpenAI-compatible keys, and Claude MCP access', keywords: ['ai', 'nvidia', 'openrouter', 'openai', 'mcp', 'claude', 'assistant', 'api key'] },
+
   { id: 'bak_exp', tab: 'backup', category: 'Backup & Restore', title: 'Export JSON Backup', description: 'Download a complete, offline JSON snapshot of all records', keywords: ['export json backup', 'backup', 'export', 'download', 'json', 'data'] },
   { id: 'bak_imp', tab: 'backup', category: 'Backup & Restore', title: 'Import Backup File', description: 'Merge or replace workspace data from a JSON backup file', keywords: ['import backup', 'restore', 'upload', 'merge', 'replace'] },
   { id: 'bak_demo', tab: 'backup', category: 'Backup & Restore', title: 'Sample Demo Data', description: 'Inject sample pages, tasks, habits, and events for testing', keywords: ['sample data', 'demo data', 'test data', 'seed'] },
@@ -276,7 +286,7 @@ export const SettingsContent: React.FC = () => {
     if (param === 'storage') return 'privacy';
     const validTabs: SettingsTab[] = [
       'general', 'appearance', 'preferences', 'habits', 'todo', 
-      'timer', 'calendar', 'journal_notes', 'backup', 'privacy'
+      'timer', 'calendar', 'journal_notes', 'ai', 'backup', 'privacy'
     ];
     return validTabs.includes(param as SettingsTab) ? (param as SettingsTab) : 'general';
   };
@@ -2012,6 +2022,18 @@ export const SettingsContent: React.FC = () => {
                 {/* ==================================================================== */}
                 {/* 9. BACKUP & RESTORE                                                  */}
                 {/* ==================================================================== */}
+                {activeTab === 'ai' && (
+                  <motion.div
+                    key="ai"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.16 }}
+                  >
+                    <AIProvidersSettings />
+                  </motion.div>
+                )}
+
                 {activeTab === 'backup' && (
                   <motion.div
                     key="backup"

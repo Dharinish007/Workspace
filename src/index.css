@@ -22,39 +22,39 @@ html[data-bg-style="current"][data-theme="light"],
 html:not([data-theme-id])[data-theme="light"]:not([data-bg-style="paper"]):not([data-bg-style="notion"]),
 html[data-theme-style="minimal"]:not([data-theme="dark"]),
 html:not([data-theme-id]):not([data-theme="dark"]):not([data-bg-style="paper"]):not([data-bg-style="notion"]):not([data-theme-style="paper"]):not([data-theme-style="notion"]) {
-  /* Surfaces */
-  --color-bg-main: #FFFFFF;
+  /* Surfaces - Stitch Cool Light-Gray Canvas + Crisp White Cards */
+  --color-bg-main: #F3F4F6;
   --color-bg-sidebar: #FFFFFF;
-  --color-bg-header: #FFFFFF;
+  --color-bg-header: #F3F4F6;
   --color-bg-card: #FFFFFF;
-  --color-bg-subtle: #F8FAFC;
-  --color-bg-hover: #F1F5F9;
+  --color-bg-subtle: #F9FAFB;
+  --color-bg-hover: #F3F4F6;
 
-  /* Primary Brand Accent (Quiet Blue) */
-  --color-primary: #2563EB;
-  --color-primary-hover: #1D4ED8;
+  /* Primary Brand Accent (Stitch Cobalt Blue) */
+  --color-primary: #004AC6;
+  --color-primary-hover: #2563EB;
   --color-primary-light: #EFF6FF;
 
   /* Active Navigation Item (Soft Blue Pill) */
   --color-nav-active-bg: #EFF6FF;
-  --color-nav-active-text: #2563EB;
+  --color-nav-active-text: #004AC6;
 
   /* Buttons */
   --color-btn-primary-bg: #2563EB;
   --color-btn-primary-text: #FFFFFF;
-  --color-btn-primary-hover: #1D4ED8;
+  --color-btn-primary-hover: #004AC6;
 
-  /* Text Contrast - WCAG AAA */
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748B;
+  /* Text Contrast */
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #6B7280;
 
-  /* Borders & Shadows - Razor-thin Hairlines */
-  --color-border: #E2E8F0;
-  --color-border-interactive: #CBD5E1;
-  --color-border-subtle: #F1F5F9;
-  --color-border-focus: #2563EB;
-  --color-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  /* Borders & Shadows */
+  --color-border: #E5E7EB;
+  --color-border-interactive: #D1D5DB;
+  --color-border-subtle: #F3F4F6;
+  --color-border-focus: #004AC6;
+  --color-card-shadow: 0 6px 24px -4px rgba(17, 24, 39, 0.07), 0 2px 8px -2px rgba(17, 24, 39, 0.04);
 
   /* Stat & Status Indicators - High Whitespace, Clean Badges */
   --color-stat-icon-bg: #EFF6FF;
@@ -84,18 +84,18 @@ html[data-theme-style="minimal"][data-theme="dark"],
 html[data-bg-style="minimal"][data-theme="dark"],
 html[data-bg-style="current"][data-theme="dark"],
 html:not([data-theme-id])[data-theme="dark"]:not([data-bg-style="paper"]):not([data-bg-style="notion"]):not([data-theme-style="paper"]):not([data-theme-style="notion"]) {
-  /* Surfaces */
-  --color-bg-main: #0B132B;
-  --color-bg-sidebar: #0B132B;
-  --color-bg-header: #0B132B;
-  --color-bg-card: #131E3A;
-  --color-bg-subtle: #18264A;
-  --color-bg-hover: #1E2F5B;
+  /* Surfaces - Stitch Dark Canvas */
+  --color-bg-main: #11131B;
+  --color-bg-sidebar: #191B23;
+  --color-bg-header: #11131B;
+  --color-bg-card: #191B23;
+  --color-bg-subtle: #282A32;
+  --color-bg-hover: #32343D;
 
   /* Primary Accent: Electric/Royal Blue */
-  --color-primary: #2563EB;
+  --color-primary: #B4C5FF;
   --color-primary-hover: #3B82F6;
-  --color-primary-light: #1E3A8A;
+  --color-primary-light: #33467E;
 
   /* Active Nav: Vivid Blue Pill with White Text */
   --color-nav-active-bg: #2563EB;
@@ -107,16 +107,16 @@ html:not([data-theme-id])[data-theme="dark"]:not([data-bg-style="paper"]):not([d
   --color-btn-primary-hover: #3B82F6;
 
   /* Text Contrast */
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-text-primary: #E1E2ED;
+  --color-text-secondary: #C3C6D7;
+  --color-text-muted: #8D90A0;
 
   /* Borders & Shadows */
-  --color-border: #1E2D50;
-  --color-border-interactive: #2A3F6E;
-  --color-border-subtle: #162240;
-  --color-border-focus: #3B82F6;
-  --color-card-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --color-border: #434655;
+  --color-border-interactive: #55596B;
+  --color-border-subtle: #282A32;
+  --color-border-focus: #B4C5FF;
+  --color-card-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
 
   /* Stat & Status Indicators */
   --color-stat-icon-bg: rgba(37, 99, 235, 0.15);
@@ -785,7 +785,7 @@ html[data-bg-style="notion"] .rounded-lg {
 
   /* Form Inputs & Selects */
   .input-base {
-    @apply h-9 px-3 rounded-lg bg-bg-subtle/50 border border-border text-txt-primary placeholder:text-txt-muted text-sm font-sans focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply h-9 px-3 rounded-lg bg-bg-subtle border border-border text-txt-primary placeholder:text-txt-muted text-sm font-sans focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   /* Standard Card */
@@ -796,7 +796,7 @@ html[data-bg-style="notion"] .rounded-lg {
 
   /* Tabs & Segmented Controls */
   .tab-group {
-    @apply inline-flex items-center gap-1 p-1 rounded-xl bg-bg-subtle border border-border/50;
+    @apply inline-flex items-center gap-1 p-1 rounded-xl bg-bg-subtle border border-border;
   }
   .tab-item {
     @apply px-3 py-1.5 text-xs font-sans font-medium rounded-lg transition-colors duration-150 text-txt-secondary hover:text-txt-primary cursor-pointer select-none;
@@ -810,6 +810,25 @@ html[data-bg-style="notion"] .rounded-lg {
     @apply w-2 h-2 rounded-full shrink-0;
   }
   .badge-quiet {
-    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-sans font-medium bg-bg-subtle text-txt-secondary border border-border/60;
+    @apply inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-sans font-medium bg-bg-subtle text-txt-secondary border border-border;
+  }
+
+  /* Stitch Card & Metric Utilities */
+  .metric-primary {
+    font-size: 24px;
+    line-height: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-secondary {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .stitch-card {
+    @apply bg-bg-card border border-border rounded-card transition-all duration-150;
+    box-shadow: var(--color-card-shadow);
   }
 }

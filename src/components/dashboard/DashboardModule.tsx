@@ -1,16 +1,22 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { formatLocalDate } from '../../db/indexedDB';
 import { calculateCurrentStreak } from '../../utils/habitCalculations';
 import { Habit } from '../../types';
 import { IconRenderer } from '../common/IconRegistry';
-import { HabitModal } from '../habits/HabitModal';
+
+const HabitModal = React.lazy(() =>
+  import('../habits/HabitModal').then(m => ({ default: m.HabitModal }))
+);
 import { 
   Square, 
   Plus, 
   ArrowRight, 
   Check,
+  CheckCircle2,
+  Flame,
+  Moon,
   Clock,
   ChevronDown,
   ChevronRight
@@ -300,47 +306,76 @@ export const DashboardModule: React.FC = () => {
   };
 
   return (
-    <div className="relative p-4 md:p-6 lg:p-8 max-w-4xl mx-auto space-y-6">
-      {/* 1. Header: Date + Quick add */}
-      <div className="flex items-center justify-between gap-4 pb-3 border-b border-border">
-        <h1 className="text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight">
-          {formattedHeaderDate}
-        </h1>
+    <div className="relative p-6 md:p-8 lg:p-10 max-w-5xl mx-auto flex flex-col gap-8">
+      {/* 1. Editorial Masthead: Eyebrow, Date, Inline KPI Metrics + Quick add */}
+      <header className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-border">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label-sm uppercase tracking-widest text-primary">
+              Daily Overview
+            </span>
+            <h1 className="text-[30px] leading-[36px] sm:text-display-lg text-txt-primary tracking-tight tabular-nums text-balance">
+              {formattedHeaderDate}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-8">
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-primary">
+                {todaysTasksCandidates.length}
+              </span>
+              <span className="metric-secondary text-txt-secondary">
+                {todaysTasksCandidates.length === 1 ? 'priority' : 'priorities'}
+              </span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-emerald dark:text-emerald-400">
+                {habitsCompletedToday}/{habitsScheduledToday.length}
+              </span>
+              <span className="metric-secondary text-txt-secondary">habits</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-violet dark:text-violet-400">
+                {eventsToday.length}
+              </span>
+              <span className="metric-secondary text-txt-secondary">
+                {eventsToday.length === 1 ? 'event' : 'events'}
+              </span>
+            </div>
+          </div>
+        </div>
+
         <button
+          type="button"
           onClick={() => setShowInlineAdd(!showInlineAdd)}
-          className={`h-10 px-4 text-xs font-sans font-semibold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full text-label-lg transition-colors cursor-pointer ${
             showInlineAdd
               ? 'bg-bg-subtle text-txt-primary border border-border-interactive'
-              : 'bg-primary hover:bg-primary-hover text-white'
+              : 'bg-primary hover:bg-primary-hover text-white shadow-sm'
           }`}
           aria-label={showInlineAdd ? 'Close quick add' : 'Quick add task'}
         >
           <Plus className={`w-4 h-4 transition-transform ${showInlineAdd ? 'rotate-45' : ''}`} />
           <span>{showInlineAdd ? 'Close' : 'Quick add'}</span>
         </button>
-      </div>
-
-      {/* Single Summary Line */}
-      <p className="text-sm font-sans text-txt-secondary tabular-nums">
-        {todaysTasksCandidates.length} {todaysTasksCandidates.length === 1 ? 'priority' : 'priorities'} · {habitsCompletedToday} of {habitsScheduledToday.length} habits · {eventsToday.length} {eventsToday.length === 1 ? 'event' : 'events'}
-      </p>
+      </header>
 
       {/* Inline Quick Add Form */}
       {showInlineAdd && (
-        <form onSubmit={handleInlineAddTask} className="p-4 bg-bg-card border border-border-interactive rounded-2xl space-y-3 shadow-2xs">
+        <form onSubmit={handleInlineAddTask} className="stitch-card p-5 space-y-3 border-border-interactive">
           <input
             type="text"
             autoFocus
             placeholder="Task title..."
             value={inlineTaskTitle}
             onChange={e => setInlineTaskTitle(e.target.value)}
-            className="w-full h-10 px-3.5 text-sm font-sans bg-bg-subtle border border-border-interactive rounded-xl text-txt-primary placeholder:text-txt-muted outline-hidden focus:border-border-focus transition-all"
+            className="w-full h-10 px-3.5 text-body-md bg-bg-subtle border border-border-interactive rounded-xl text-txt-primary placeholder:text-txt-muted outline-hidden focus:border-border-focus transition-all"
           />
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
             <select
               value={inlineTaskPageId || activePages[0]?.id || ''}
               onChange={e => setInlineTaskPageId(e.target.value)}
-              className="h-10 px-3 text-xs font-sans font-medium bg-bg-subtle border border-border-interactive rounded-xl text-txt-primary outline-hidden cursor-pointer focus:border-border-focus"
+              className="h-10 px-3 text-body-sm font-medium bg-bg-subtle border border-border-interactive rounded-xl text-txt-primary outline-hidden cursor-pointer focus:border-border-focus"
             >
               {activePages.map(p => (
                 <option key={p.id} value={p.id}>
@@ -352,14 +387,14 @@ export const DashboardModule: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowInlineAdd(false)}
-                className="h-10 px-4 text-xs font-sans font-semibold text-txt-secondary hover:text-txt-primary hover:bg-bg-hover bg-bg-card border border-border-interactive/60 rounded-xl transition-colors cursor-pointer"
+                className="h-10 px-4 text-label-lg text-txt-secondary hover:text-txt-primary hover:bg-bg-hover bg-bg-card border border-border-interactive/60 rounded-xl transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={!inlineTaskTitle.trim()}
-                className="h-10 px-4 text-xs font-sans font-bold text-white bg-primary rounded-xl hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
+                className="h-10 px-4 text-label-lg text-white bg-primary rounded-xl hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 Save Task
               </button>
@@ -368,198 +403,218 @@ export const DashboardModule: React.FC = () => {
         </form>
       )}
 
-      {/* 2. Priorities Block */}
-      <section className="bg-bg-card border border-border shadow-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-lg font-bold text-txt-primary tracking-tight">Priorities</h2>
-            <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-bg-subtle text-txt-secondary border border-border tabular-nums">
-              {todaysTasksCandidates.length} pending
-            </span>
-          </div>
-          <button
-            onClick={() => navigate('/tasks')}
-            className="text-xs font-semibold text-txt-secondary hover:text-txt-primary flex items-center gap-1 cursor-pointer transition-colors"
-          >
-            <span>All tasks</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        <div className="space-y-2.5">
-          {top3TodaysTasks.length === 0 ? (
-            <p className="text-sm font-sans text-txt-secondary py-2">
-              No pending tasks due today or overdue.
-            </p>
-          ) : (
-            top3TodaysTasks.map(task => {
-              const isOverdue = !!task.dueDate && task.dueDate < todayStr;
-              const page = pagesMap.get(task.pageId);
-
-              return (
-                <div
-                  key={task.id}
-                  className="flex items-center justify-between p-3.5 rounded-xl bg-bg-card hover:bg-bg-subtle/70 border border-border-interactive/70 transition-colors duration-150 group"
-                >
-                  <div className="flex items-center gap-3 overflow-hidden flex-1">
-                    <button
-                      onClick={() => toggleTaskCompleted(task.id)}
-                      className="w-5 h-5 rounded-[6px] flex items-center justify-center border-2 border-border-interactive hover:border-primary bg-bg-subtle/40 text-txt-muted hover:text-primary transition-colors flex-shrink-0 cursor-pointer"
-                      aria-label={`Mark task ${task.title} as completed`}
-                    >
-                      <Square className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => navigateToTask(task.pageId, task.id)}
-                      className="text-sm font-sans font-semibold text-txt-primary break-words line-clamp-2 text-left transition-colors cursor-pointer leading-snug"
-                      title={task.title}
-                    >
-                      {task.title}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2 flex-shrink-0 ml-2">
-                    {isOverdue && (
-                      <span className="text-xs font-sans font-semibold px-2 py-0.5 rounded-md bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800">
-                        Overdue
-                      </span>
-                    )}
-                    {task.priority === 'high' && (
-                      <span className="text-xs font-sans font-semibold px-2 py-0.5 rounded-md bg-bg-subtle text-txt-primary border border-border">
-                        High
-                      </span>
-                    )}
-                    {task.priority === 'medium' && (
-                      <span className="text-xs font-sans font-medium px-2 py-0.5 rounded-md bg-bg-subtle text-txt-secondary border border-border">
-                        Medium
-                      </span>
-                    )}
-                    {page && (
-                      <span
-                        className="w-2.5 h-2.5 rounded-full flex-shrink-0 ring-1 ring-border"
-                        style={{ backgroundColor: page.color }}
-                        title={page.name}
-                      />
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </section>
-
-      {/* 3. Habits Block */}
-      <section className="bg-bg-card border border-border shadow-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-lg font-bold text-txt-primary tracking-tight">Habits</h2>
-            {habitsScheduledToday.length > 0 && (
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-bg-subtle text-txt-secondary border border-border tabular-nums">
-                {habitsCompletedToday} / {habitsScheduledToday.length}
+      {/* 2. Airy Editorial Bento Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Priorities Card (7 Columns) */}
+        <section className="lg:col-span-7 stitch-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="w-8 h-8 rounded-full bg-primary-light text-primary flex items-center justify-center shrink-0">
+                <CheckCircle2 className="w-4 h-4" />
               </span>
-            )}
+              <h2 className="text-title-lg text-txt-primary tracking-tight">Priorities</h2>
+              <span className="text-label-md bg-stitch-amber-bg dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-stitch-amber/30 px-2.5 py-0.5 rounded-full tabular-nums">
+                {todaysTasksCandidates.length} pending
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/tasks')}
+              className="inline-flex items-center gap-1 text-label-lg text-primary hover:text-primary-hover cursor-pointer transition-colors shrink-0"
+            >
+              <span>All tasks</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            onClick={() => setIsHabitModalOpen(true)}
-            className="h-9 px-3.5 text-xs font-sans font-semibold text-txt-primary bg-bg-subtle hover:bg-bg-hover border border-border-interactive rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-            aria-label="New Habit"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Habit</span>
-          </button>
-        </div>
 
-        {habitsScheduledToday.length === 0 ? (
-          <p className="text-sm font-sans text-txt-secondary py-2">
-            No habits scheduled today
-          </p>
-        ) : (
-          <>
-            <div className="w-full bg-bg-subtle h-2 rounded-full overflow-hidden border border-border-subtle">
-              <div
-                className="bg-txt-primary/80 h-full rounded-full transition-all duration-300"
-                style={{ width: `${habitsTodayPercent}%` }}
-              />
-            </div>
-            <div className="space-y-2.5">
-              {habitsScheduledToday.map(habit => {
-                const isChecked = completedHabitLogKeys.has(`${habit.id}_${todayStr}`);
-                const streak = calculateCurrentStreak(habit, habitLogs, now);
-
-                return (
-                  <div
-                    key={habit.id}
-                    className="flex items-center justify-between p-3.5 rounded-xl bg-bg-card hover:bg-bg-subtle/70 border border-border-interactive/70 transition-colors duration-150"
-                  >
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => toggleHabitLog(habit.id, todayStr)}
-                        className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer border-2 ${
-                          isChecked
-                            ? 'bg-primary border-primary text-white'
-                            : 'border-border-interactive bg-bg-card hover:border-primary text-transparent'
-                        }`}
-                        aria-label={isChecked ? `Mark ${habit.name} incomplete` : `Mark ${habit.name} complete`}
-                      >
-                        <Check className="w-4 h-4 stroke-[3]" />
-                      </button>
-                      <span className={`text-sm font-sans font-semibold ${isChecked ? 'text-txt-muted line-through' : 'text-txt-primary'}`}>
-                        {habit.name}
-                      </span>
-                    </div>
-
-                    <span className="text-xs font-sans font-medium text-txt-secondary tabular-nums">
-                      {streak} {streak === 1 ? 'day' : 'days'} streak
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </section>
-
-      {/* 4. Evening Review Block */}
-      <section className="bg-bg-card border border-border shadow-card rounded-2xl p-5 sm:p-6">
-        <button
-          type="button"
-          onClick={() => setIsReviewExpanded(prev => !prev)}
-          className="w-full flex items-center justify-between text-left cursor-pointer"
-          aria-expanded={isReviewExpanded}
-        >
-          <div className="flex items-center gap-2">
-            {isReviewExpanded ? (
-              <ChevronDown className="w-4 h-4 text-txt-secondary" />
+          <div className="flex-1 flex flex-col justify-center">
+            {top3TodaysTasks.length === 0 ? (
+              <div className="py-6 flex flex-col items-start gap-2">
+                <p className="text-body-md text-txt-secondary">
+                  No pending tasks due today or overdue.
+                </p>
+              </div>
             ) : (
-              <ChevronRight className="w-4 h-4 text-txt-secondary" />
-            )}
-            <h2 className="text-lg font-bold text-txt-primary tracking-tight">Evening review</h2>
-          </div>
-          <span className="text-xs font-sans text-txt-muted">
-            {reviewSaving ? 'Saving...' : hour < 18 && !isReviewExpanded ? 'Opens at 18:00' : todayStr}
-          </span>
-        </button>
+              <div className="space-y-2.5">
+                {top3TodaysTasks.map(task => {
+                  const isOverdue = !!task.dueDate && task.dueDate < todayStr;
+                  const page = pagesMap.get(task.pageId);
 
-        {isReviewExpanded && (
-          <div className="mt-4">
+                  return (
+                    <div
+                      key={task.id}
+                      className="flex items-center justify-between p-3.5 rounded-xl bg-bg-subtle/50 hover:bg-bg-subtle border border-border-subtle hover:border-border-interactive transition-colors duration-150 group"
+                    >
+                      <div className="flex items-center gap-3 overflow-hidden flex-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleTaskCompleted(task.id)}
+                          className="w-5 h-5 rounded-[6px] flex items-center justify-center border-2 border-border-interactive hover:border-primary bg-bg-card text-txt-muted hover:text-primary transition-colors flex-shrink-0 cursor-pointer"
+                          aria-label={`Mark task ${task.title} as completed`}
+                        >
+                          <Square className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigateToTask(task.pageId, task.id)}
+                          className="text-body-md font-semibold text-txt-primary break-words line-clamp-2 text-left transition-colors cursor-pointer leading-snug"
+                          title={task.title}
+                        >
+                          {task.title}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-2 flex-shrink-0 ml-2">
+                        {isOverdue && (
+                          <span className="text-label-md font-semibold px-2 py-0.5 rounded-md bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-800">
+                            Overdue
+                          </span>
+                        )}
+                        {task.priority === 'high' && (
+                          <span className="text-label-md font-semibold px-2 py-0.5 rounded-md bg-bg-card text-txt-primary border border-border">
+                            High
+                          </span>
+                        )}
+                        {task.priority === 'medium' && (
+                          <span className="text-label-md px-2 py-0.5 rounded-md bg-bg-card text-txt-secondary border border-border">
+                            Medium
+                          </span>
+                        )}
+                        {page && (
+                          <span
+                            className="w-2.5 h-2.5 rounded-full flex-shrink-0 ring-1 ring-border"
+                            style={{ backgroundColor: page.color }}
+                            title={page.name}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Habits Card (5 Columns) */}
+        <section className="lg:col-span-5 stitch-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-stitch-emerald-bg dark:bg-emerald-950/50 text-stitch-emerald dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Flame className="w-4 h-4" />
+              </span>
+              <h2 className="text-title-lg text-txt-primary tracking-tight">Habits</h2>
+              {habitsScheduledToday.length > 0 && (
+                <span className="text-label-md px-2 py-0.5 rounded-full bg-stitch-emerald-bg dark:bg-emerald-950/50 text-stitch-emerald dark:text-emerald-400 border border-stitch-emerald/25 tabular-nums">
+                  {habitsCompletedToday}/{habitsScheduledToday.length}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsHabitModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-stitch-emerald-bg dark:bg-emerald-950/50 border border-stitch-emerald/25 text-stitch-emerald dark:text-emerald-400 hover:opacity-90 transition-colors cursor-pointer text-label-lg shrink-0"
+              aria-label="New Habit"
+            >
+              <Plus className="w-4 h-4" />
+              <span>New Habit</span>
+            </button>
+          </div>
+
+          <div className="flex-1 flex flex-col justify-center">
+            {habitsScheduledToday.length === 0 ? (
+              <div className="py-6 flex flex-col items-start gap-2">
+                <p className="text-body-md text-txt-secondary">
+                  No habits scheduled today
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="w-full bg-bg-subtle h-2 rounded-full overflow-hidden border border-border-subtle">
+                  <div
+                    className="bg-stitch-emerald dark:bg-emerald-400 h-full rounded-full transition-all duration-300"
+                    style={{ width: `${habitsTodayPercent}%` }}
+                  />
+                </div>
+                <div className="space-y-2.5">
+                  {habitsScheduledToday.map(habit => {
+                    const isChecked = completedHabitLogKeys.has(`${habit.id}_${todayStr}`);
+                    const streak = calculateCurrentStreak(habit, habitLogs, now);
+
+                    return (
+                      <div
+                        key={habit.id}
+                        className="flex items-center justify-between p-3.5 rounded-xl bg-bg-subtle/50 hover:bg-bg-subtle border border-border-subtle hover:border-border-interactive transition-colors duration-150"
+                      >
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => toggleHabitLog(habit.id, todayStr)}
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors cursor-pointer border-2 ${
+                              isChecked
+                                ? 'bg-stitch-emerald border-stitch-emerald text-white'
+                                : 'border-border-interactive bg-bg-card hover:border-stitch-emerald text-transparent'
+                            }`}
+                            aria-label={isChecked ? `Mark ${habit.name} incomplete` : `Mark ${habit.name} complete`}
+                          >
+                            <Check className="w-4 h-4 stroke-[3]" />
+                          </button>
+                          <span className={`text-body-md font-semibold ${isChecked ? 'text-txt-muted line-through' : 'text-txt-primary'}`}>
+                            {habit.name}
+                          </span>
+                        </div>
+
+                        <span className="text-label-md text-txt-secondary tabular-nums">
+                          {streak} {streak === 1 ? 'day' : 'days'} streak
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Evening Review Card (Full 12 Columns) */}
+        <section className="lg:col-span-12 stitch-card p-6 sm:p-8 flex flex-col gap-5">
+          <button
+            type="button"
+            onClick={() => setIsReviewExpanded(prev => !prev)}
+            className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+            aria-expanded={isReviewExpanded}
+          >
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-full bg-stitch-violet-bg dark:bg-violet-950/50 text-stitch-violet dark:text-violet-400 flex items-center justify-center shrink-0">
+                <Moon className="w-4 h-4" />
+              </span>
+              <h2 className="text-title-lg text-txt-primary tracking-tight">Evening review</h2>
+              {isReviewExpanded ? (
+                <ChevronDown className="w-4 h-4 text-txt-muted" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-txt-muted" />
+              )}
+            </div>
+            <span className="text-body-sm bg-stitch-violet-bg dark:bg-violet-950/50 text-primary border border-stitch-violet/25 px-3 py-0.5 rounded-full tabular-nums shrink-0">
+              {reviewSaving ? 'Saving...' : hour < 18 && !isReviewExpanded ? 'Opens at 18:00' : todayStr}
+            </span>
+          </button>
+
+          {isReviewExpanded && (
             <textarea
               value={reviewDraft}
               onChange={e => handleReviewChange(e.target.value)}
               onBlur={handleReviewBlur}
-              rows={4}
+              rows={3}
               placeholder="How did today go? Write a quick reflection..."
-              className="w-full p-3.5 text-sm font-sans bg-bg-subtle border border-border-interactive rounded-xl text-txt-primary placeholder:text-txt-muted outline-hidden focus:border-border-focus transition-colors resize-y"
+              className="w-full p-4 rounded-xl bg-bg-subtle border border-border text-body-md text-txt-primary placeholder:text-txt-muted outline-hidden focus:border-border-focus focus:ring-2 focus:ring-primary/20 transition-colors resize-y"
               aria-label="Evening review journal entry"
             />
-          </div>
-        )}
-      </section>
+          )}
+        </section>
 
-      {/* 5. Collapsed Sections: Upcoming events & Pages */}
-      <div className="space-y-3">
-        {/* Upcoming events */}
-        <section className="bg-bg-card border border-border rounded-2xl p-4 sm:p-5">
+        {/* Secondary Collapsible Sections: Upcoming events & Pages */}
+        <section className="lg:col-span-6 stitch-card p-5 sm:p-6">
           <button
             type="button"
             onClick={() => setIsUpcomingOpen(prev => !prev)}
@@ -572,9 +627,9 @@ export const DashboardModule: React.FC = () => {
               ) : (
                 <ChevronRight className="w-4 h-4 text-txt-secondary" />
               )}
-              <span className="text-sm font-semibold text-txt-primary">Upcoming events</span>
+              <span className="text-title-md text-txt-primary">Upcoming events</span>
             </div>
-            <span className="text-xs font-sans text-txt-muted tabular-nums">
+            <span className="text-label-md text-txt-muted tabular-nums">
               {next7DaysItems.length}
             </span>
           </button>
@@ -582,7 +637,7 @@ export const DashboardModule: React.FC = () => {
           {isUpcomingOpen && (
             <div className="mt-4 space-y-2">
               {next7DaysItems.length === 0 ? (
-                <p className="text-sm font-sans text-txt-secondary">
+                <p className="text-body-sm text-txt-secondary">
                   No upcoming events or tasks in the next 7 days.
                 </p>
               ) : (
@@ -596,18 +651,18 @@ export const DashboardModule: React.FC = () => {
                         navigate('/calendar');
                       }
                     }}
-                    className="flex items-center justify-between p-3 rounded-xl bg-bg-subtle/60 hover:bg-bg-subtle border border-border cursor-pointer"
+                    className="flex items-center justify-between p-3 rounded-xl bg-bg-subtle/60 hover:bg-bg-subtle border border-border cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2.5 overflow-hidden">
-                      <span className="text-xs font-sans text-txt-muted tabular-nums flex-shrink-0">
+                      <span className="text-label-md text-txt-muted tabular-nums flex-shrink-0">
                         {item.date}
                       </span>
-                      <span className="text-sm font-sans font-medium text-txt-primary truncate">
+                      <span className="text-body-md font-medium text-txt-primary truncate">
                         {item.title}
                       </span>
                     </div>
                     {item.time && (
-                      <span className="text-xs font-sans text-txt-secondary tabular-nums flex items-center gap-1 ml-2 flex-shrink-0">
+                      <span className="text-label-md text-txt-secondary tabular-nums flex items-center gap-1 ml-2 flex-shrink-0">
                         <Clock className="w-3.5 h-3.5" />
                         <span>{item.time}</span>
                       </span>
@@ -619,8 +674,7 @@ export const DashboardModule: React.FC = () => {
           )}
         </section>
 
-        {/* Pages */}
-        <section className="bg-bg-card border border-border rounded-2xl p-4 sm:p-5">
+        <section className="lg:col-span-6 stitch-card p-5 sm:p-6">
           <button
             type="button"
             onClick={() => setIsPagesOpen(prev => !prev)}
@@ -633,9 +687,9 @@ export const DashboardModule: React.FC = () => {
               ) : (
                 <ChevronRight className="w-4 h-4 text-txt-secondary" />
               )}
-              <span className="text-sm font-semibold text-txt-primary">Pages</span>
+              <span className="text-title-md text-txt-primary">Pages</span>
             </div>
-            <span className="text-xs font-sans text-txt-muted tabular-nums">
+            <span className="text-label-md text-txt-muted tabular-nums">
               {activePagesCount}
             </span>
           </button>
@@ -643,21 +697,22 @@ export const DashboardModule: React.FC = () => {
           {isPagesOpen && (
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {activePages.length === 0 ? (
-                <p className="text-sm font-sans text-txt-secondary">No active pages.</p>
+                <p className="text-body-sm text-txt-secondary">No active pages.</p>
               ) : (
                 activePages.map(page => {
                   const pendingCount = tasks.filter(t => t.pageId === page.id && !t.completed).length;
                   return (
                     <button
+                      type="button"
                       key={page.id}
                       onClick={() => navigate(`/pages/${page.id}`)}
                       className="flex items-center justify-between p-3 rounded-xl bg-bg-subtle/60 hover:bg-bg-subtle border border-border text-left cursor-pointer transition-colors"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <IconRenderer name={page.icon} className="w-4 h-4 text-txt-secondary" />
-                        <span className="text-sm font-sans font-medium text-txt-primary">{page.name}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <IconRenderer name={page.icon} className="w-4 h-4 text-txt-secondary shrink-0" />
+                        <span className="text-body-md font-medium text-txt-primary truncate">{page.name}</span>
                       </div>
-                      <span className="text-xs font-sans text-txt-muted tabular-nums">
+                      <span className="text-label-md text-txt-muted tabular-nums shrink-0 ml-2">
                         {pendingCount} open
                       </span>
                     </button>
@@ -670,10 +725,14 @@ export const DashboardModule: React.FC = () => {
       </div>
 
       {/* Modals */}
-      <HabitModal
-        isOpen={isHabitModalOpen}
-        onClose={() => setIsHabitModalOpen(false)}
-      />
+      {isHabitModalOpen && (
+        <Suspense fallback={null}>
+          <HabitModal
+            isOpen={isHabitModalOpen}
+            onClose={() => setIsHabitModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

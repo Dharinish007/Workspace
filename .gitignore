@@ -39,3 +39,6 @@ temp_clone_inspect
 artifacts/
 scratch/
 image.png
+
+# Local AI companion data & API keys
+.workspace-data/

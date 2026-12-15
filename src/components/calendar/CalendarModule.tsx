@@ -18,7 +18,7 @@ import {
 import { motion } from 'framer-motion';
 
 export const CalendarModule: React.FC = () => {
-  const { pages, habits, settings } = useWorkspace();
+  const { pages, tasks, habits, events, settings } = useWorkspace();
   const navigate = useNavigate();
 
   const [currentView, setCurrentView] = useState<CalendarView>(() => {
@@ -104,120 +104,89 @@ export const CalendarModule: React.FC = () => {
     year: 'numeric',
   });
 
+  // Summary metrics for the viewed month
+  const periodStats = React.useMemo(() => {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+    const monthEvents = events.filter(e => e.date.startsWith(monthPrefix)).length;
+    const monthTasksDue = tasks.filter(
+      t => t.dueDate && t.dueDate.startsWith(monthPrefix) && (showCompleted || !t.completed)
+    ).length;
+
+    return {
+      events: monthEvents,
+      tasksDue: monthTasksDue,
+      habits: habits.length,
+    };
+  }, [currentDate, events, tasks, habits.length, showCompleted]);
+
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-7">
-      {/* Top Calendar Control Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-border-subtle">
-        {/* Navigation & Month Title */}
-        <div className="flex items-center gap-3.5">
-          <div className="flex items-center gap-1 bg-bg-card border border-border rounded-xl p-1 shadow-2xs">
+    <div className="p-6 lg:p-10 max-w-5xl mx-auto flex flex-col gap-7">
+      {/* Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-border">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label-sm uppercase tracking-widest text-primary font-semibold">
+              Schedule &amp; Time
+            </span>
+            <h1 className="text-headline-lg sm:text-display-lg text-txt-primary tracking-tight tabular-nums text-balance">
+              {monthYearTitle}
+            </h1>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-8">
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-primary">{periodStats.events}</span>
+              <span className="metric-secondary text-txt-secondary">events</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-amber">{periodStats.tasksDue}</span>
+              <span className="metric-secondary text-txt-secondary">tasks due</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-emerald">{periodStats.habits}</span>
+              <span className="metric-secondary text-txt-secondary">habits</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Navigation Pill */}
+          <div className="inline-flex items-center rounded-full stitch-card px-1">
             <motion.button
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handlePrev}
-              className="w-9 h-9 rounded-lg hover:bg-bg-hover text-txt-secondary hover:text-txt-primary flex items-center justify-center transition-colors cursor-pointer"
+              className="p-2 text-txt-secondary hover:text-txt-primary rounded-full transition-colors cursor-pointer"
               title="Previous"
               aria-label="Previous period"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </motion.button>
             <motion.button
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handleToday}
-              className="h-9 px-3.5 text-xs font-sans font-bold text-txt-primary hover:bg-bg-hover rounded-lg transition-colors cursor-pointer"
+              className="px-2.5 py-1.5 text-label-lg text-txt-primary hover:text-primary transition-colors cursor-pointer"
             >
               Today
             </motion.button>
             <motion.button
-              whileTap={{ scale: 0.98 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handleNext}
-              className="w-9 h-9 rounded-lg hover:bg-bg-hover text-txt-secondary hover:text-txt-primary flex items-center justify-center transition-colors cursor-pointer"
+              className="p-2 text-txt-secondary hover:text-txt-primary rounded-full transition-colors cursor-pointer"
               title="Next"
               aria-label="Next period"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </motion.button>
-          </div>
-
-          <h1 className="text-2xl font-bold text-txt-primary tracking-tight">
-            {monthYearTitle}
-          </h1>
-        </div>
-
-        {/* View Switcher, Toggles & Add Event */}
-        <div className="flex flex-wrap items-center gap-3">
-          {/* View selector: Month, Week, Day with sliding spring pill */}
-          <div className="flex items-center h-10 bg-bg-card border border-border rounded-xl p-1 shadow-2xs relative">
-            {(['month', 'week', 'day'] as CalendarView[]).map(v => {
-              const isSelected = currentView === v;
-              return (
-                <button
-                  key={v}
-                  onClick={() => setCurrentView(v)}
-                  className={`relative h-8 px-4 text-xs font-sans font-bold rounded-lg capitalize transition-colors cursor-pointer z-10 ${
-                    isSelected ? 'text-white font-bold' : 'text-txt-secondary hover:text-txt-primary'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.div
-                      layoutId="calendarViewPill"
-                      className="absolute inset-0 bg-primary rounded-lg -z-10 shadow-xs"
-                      transition={{ duration: 0.18, ease: "easeOut" }}
-                    />
-                  )}
-                  <span>{v}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Activity Category Toggles */}
-          <div className="hidden sm:flex items-center h-10 gap-1.5 bg-bg-card border border-border rounded-xl px-2 text-xs font-sans shadow-2xs">
-            <button
-              onClick={() => setShowTodos(!showTodos)}
-              className={`h-8 px-2.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                showTodos ? 'bg-blue-500/10 text-primary font-bold' : 'text-txt-muted hover:text-txt-primary'
-              }`}
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-              <span>To-Do</span>
-            </button>
-
-            <button
-              onClick={() => setShowHabits(!showHabits)}
-              className={`h-8 px-2.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                showHabits ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400 font-bold' : 'text-txt-muted hover:text-txt-primary'
-              }`}
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-              <span>Habits</span>
-            </button>
-
-            <button
-              onClick={() => setShowEvents(!showEvents)}
-              className={`h-8 px-2.5 rounded-lg font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
-                showEvents ? 'bg-primary/20 text-txt-primary font-bold' : 'text-txt-muted hover:text-txt-primary'
-              }`}
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-primary" />
-              <span>Events</span>
-            </button>
-
-            <button
-              onClick={() => setShowCompleted(!showCompleted)}
-              className={`h-8 px-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                showCompleted ? 'text-txt-primary' : 'text-txt-muted line-through'
-              }`}
-              title="Toggle show completed"
-            >
-              Done
-            </button>
           </div>
 
           {/* Add Event Button */}
           <motion.button
             whileTap={{ scale: 0.98 }}
             onClick={() => openCreateEventForDate(selectedDateStr)}
-            className="h-10 px-4 text-xs font-sans font-bold text-white bg-primary hover:bg-primary-hover rounded-xl flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-primary text-white hover:bg-primary-hover shadow-xs transition-colors cursor-pointer text-label-lg"
           >
             <Plus className="w-4 h-4" />
             <span>Add Event</span>
@@ -225,14 +194,100 @@ export const CalendarModule: React.FC = () => {
 
           {/* Module Settings Shortcut */}
           <motion.button
-            whileTap={{ scale: 0.98 }}
+            whileTap={{ scale: 0.96 }}
             onClick={() => navigate('/settings?tab=calendar')}
-            className="h-10 w-10 bg-bg-card border border-border hover:bg-bg-hover text-txt-secondary hover:text-txt-primary rounded-xl flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full stitch-card text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer"
             title="Calendar Settings"
             aria-label="Calendar Settings"
           >
             <Settings className="w-4 h-4" />
           </motion.button>
+        </div>
+      </header>
+
+      {/* View Switcher & Category Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div
+          role="tablist"
+          aria-label="Calendar view"
+          className="inline-flex items-center p-1 rounded-full stitch-card relative"
+        >
+          {(['month', 'week', 'day'] as CalendarView[]).map(v => {
+            const isSelected = currentView === v;
+            return (
+              <button
+                key={v}
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setCurrentView(v)}
+                className={`relative px-4 py-1.5 rounded-full text-label-lg capitalize transition-colors cursor-pointer z-10 ${
+                  isSelected ? 'text-white' : 'text-txt-secondary hover:text-txt-primary'
+                }`}
+              >
+                {isSelected && (
+                  <motion.div
+                    layoutId="calendarViewPill"
+                    className="absolute inset-0 bg-primary rounded-full -z-10 shadow-xs"
+                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                  />
+                )}
+                <span>{v}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Activity Category Toggles */}
+        <div className="inline-flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowTodos(!showTodos)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-md border transition-all cursor-pointer ${
+              showTodos
+                ? 'bg-primary-light text-primary border-primary/25'
+                : 'stitch-card text-txt-muted hover:text-txt-primary opacity-65'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            <span>To-Do</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowHabits(!showHabits)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-md border transition-all cursor-pointer ${
+              showHabits
+                ? 'bg-stitch-emerald/10 text-stitch-emerald dark:text-emerald-400 border-stitch-emerald/25'
+                : 'stitch-card text-txt-muted hover:text-txt-primary opacity-65'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-stitch-emerald" />
+            <span>Habits</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowEvents(!showEvents)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-md border transition-all cursor-pointer ${
+              showEvents
+                ? 'bg-stitch-violet/10 text-stitch-violet dark:text-violet-400 border-stitch-violet/25'
+                : 'stitch-card text-txt-muted hover:text-txt-primary opacity-65'
+            }`}
+          >
+            <span className="w-2 h-2 rounded-full bg-stitch-violet" />
+            <span>Events</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCompleted(!showCompleted)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-md stitch-card transition-all cursor-pointer ${
+              showCompleted ? 'text-txt-primary' : 'text-txt-muted line-through opacity-65'
+            }`}
+            title="Toggle show completed"
+          >
+            <span>Done</span>
+          </button>
         </div>
       </div>
 
@@ -283,39 +338,23 @@ export const CalendarModule: React.FC = () => {
       )}
 
       {/* Category Legend & Colors Panel */}
-      <div className="bg-bg-card border border-border rounded-2xl p-4 shadow-card flex flex-wrap items-center justify-between gap-4 text-xs font-sans">
+      <div className="stitch-card p-4 flex flex-wrap items-center justify-between gap-4 text-xs font-sans">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-txt-secondary text-xs">Pages:</span>
+            <span className="font-semibold text-txt-secondary text-label-md">Pages:</span>
             <div className="flex flex-wrap items-center gap-2">
               {pages.map(p => (
-                <span key={p.id} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-bg-subtle text-txt-primary border border-border">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color }} />
+                <span key={p.id} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-bg-subtle text-txt-primary border border-border text-label-md">
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
                   <span>{p.name}</span>
                 </span>
               ))}
             </div>
           </div>
-
-          <div className="hidden md:flex items-center gap-2 border-l border-border pl-4">
-            <span className="font-semibold text-txt-secondary text-xs">Types:</span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-bg-subtle text-txt-primary border border-border">
-              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-              <span>Tasks</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-bg-subtle text-txt-primary border border-border">
-              <span className="w-2.5 h-2.5 rounded-full bg-teal-500" />
-              <span>Habits</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-bg-subtle text-txt-primary border border-border">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary" />
-              <span>Events</span>
-            </span>
-          </div>
         </div>
 
-        <div className="text-txt-muted text-xs font-medium">
-          Tip: Click date to view day details, or hover to set custom day background color.
+        <div className="text-txt-muted text-label-md">
+          Tip: Click a date to select, or hover to set a custom day background color.
         </div>
       </div>
 

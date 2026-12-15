@@ -1,6 +1,32 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim();
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
+const isSupabaseConfigured = Boolean(
+  supabaseUrl &&
+  supabasePublishableKey &&
+  supabaseUrl !== '' &&
+  supabasePublishableKey !== ''
+);
+
+function hasStoredSupabaseSession(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token=')) {
+      return true;
+    }
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
+        return true;
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
 
 const MAX_FAILED_ATTEMPTS = 5;
 const COOLDOWN_SECONDS = 30;
@@ -30,45 +56,56 @@ const AuthContext = createContext<AuthContextType>({
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
   const failedAttemptsRef = useRef<number>(0);
   const cooldownUntilRef = useRef<number>(0);
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
+    if (!isSupabaseConfigured || !hasStoredSupabaseSession()) {
       setIsLoading(false);
       return;
     }
 
+    setIsLoading(true);
     let isMounted = true;
+    let subscription: { unsubscribe: () => void } | null = null;
 
-    // Read existing session
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      if (!isMounted) return;
-      if (error) {
-        console.warn('Failed to retrieve Supabase session:', error.message);
-        setAuthError(error.message);
-      } else {
-        setSession(session);
-        setUser(session?.user ?? null);
-      }
-      setIsLoading(false);
-    });
+    import('../lib/supabase')
+      .then(({ supabase }) => {
+        if (!isMounted) return;
 
-    // Subscribe to auth state changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!isMounted) return;
-      setSession(session);
-      setUser(session?.user ?? null);
-      setAuthError(null);
-      setIsLoading(false);
-    });
+        supabase.auth.getSession().then(({ data: { session }, error }) => {
+          if (!isMounted) return;
+          if (error) {
+            console.warn('Failed to retrieve Supabase session:', error.message);
+            setAuthError(error.message);
+          } else {
+            setSession(session);
+            setUser(session?.user ?? null);
+          }
+          setIsLoading(false);
+        });
+
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+          if (!isMounted) return;
+          setSession(session);
+          setUser(session?.user ?? null);
+          setAuthError(null);
+          setIsLoading(false);
+        });
+        subscription = data.subscription;
+      })
+      .catch((err) => {
+        if (!isMounted) return;
+        console.warn('Failed to load Supabase client:', err);
+        setIsLoading(false);
+      });
 
     return () => {
       isMounted = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -91,6 +128,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
 
     try {
+      const { supabase } = await import('../lib/supabase');
       const { data, error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -135,6 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     setIsLoading(true);
     try {
+      const { supabase } = await import('../lib/supabase');
       const { error } = await supabase.auth.signOut();
       if (error) {
         setAuthError(error.message);

@@ -24,6 +24,7 @@ import {
   Settings
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { formatDurationHuman } from '../engine/calculations';
 
 export type TimerPageTab = 'focus' | 'records';
 
@@ -102,7 +103,7 @@ export const TimerModule: React.FC = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8">
+    <div className="p-6 md:p-8 lg:p-10 max-w-6xl mx-auto flex flex-col gap-8">
       {/* Read-Only Notice if another tab owns the timer */}
       {isReadOnlyTab && <TwoTabNotice onTakeOver={takeOverOwnership} />}
 
@@ -113,29 +114,47 @@ export const TimerModule: React.FC = () => {
         onResolve={resolveCrashRecovery}
       />
 
-      {/* Top Header & View Controls (Consistent with Dashboard & Habit modules) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-border">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <TimerIcon className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight font-sans">
+      {/* Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-border">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label-sm text-primary uppercase tracking-widest">
+              Deep Work
+            </span>
+            <h1 className="text-display-lg text-txt-primary tracking-tight tabular-nums text-balance">
               Focus Timer
             </h1>
-            <p className="text-sm font-sans text-txt-secondary font-normal mt-0.5">
-              Track focus sessions, use Pomodoro intervals or an open stopwatch, and review session records.
-            </p>
+          </div>
+
+          <div className="flex flex-wrap items-baseline gap-8">
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-primary">
+                {formatDurationHuman(dailySummary.totalActiveMs)}
+              </span>
+              <span className="metric-secondary text-txt-secondary">focused today</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-emerald">
+                {dailySummary.sessions.length}
+              </span>
+              <span className="metric-secondary text-txt-secondary">sessions</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-violet">
+                {state.pomodoroCycle.completedWorkBlocks}/{config.longBreakInterval || 4}
+              </span>
+              <span className="metric-secondary text-txt-secondary">cycle blocks</span>
+            </div>
           </div>
         </div>
 
-        {/* View Controls: Activity Log & Tab Switcher */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* View Controls: Activity Log, Tab Switcher & Settings */}
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* View Activity Log */}
           <button
             type="button"
             onClick={() => setIsActivityLogOpen(true)}
-            className="h-9 px-3.5 rounded-lg bg-bg-card border border-border hover:border-border-interactive text-txt-secondary hover:text-txt-primary flex items-center gap-2 text-xs font-medium shadow-xs transition-colors cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full stitch-card text-txt-primary hover:text-primary text-label-lg transition-colors cursor-pointer active:scale-[0.98]"
             title="Open Activity Audit Log"
           >
             <Activity className="w-4 h-4 text-primary" />
@@ -143,40 +162,44 @@ export const TimerModule: React.FC = () => {
           </button>
 
           {/* Segmented Tab Switcher */}
-          <div className="inline-flex items-center p-1 bg-bg-subtle border border-border rounded-xl relative">
+          <div className="inline-flex items-center p-1 rounded-full stitch-card relative">
             <button
               type="button"
               onClick={() => setActiveTab('focus')}
-              className={`relative flex items-center gap-1.5 h-7 px-3 text-xs font-sans font-medium rounded-lg transition-colors cursor-pointer z-10 ${
-                activeTab === 'focus' ? 'text-txt-primary shadow-xs font-semibold' : 'text-txt-secondary hover:text-txt-primary'
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-label-lg transition-colors cursor-pointer z-10 ${
+                activeTab === 'focus'
+                  ? 'text-nav-activeText'
+                  : 'text-txt-secondary hover:text-txt-primary'
               }`}
             >
               {activeTab === 'focus' && (
                 <motion.div
                   layoutId="timerMainTabPill"
-                  className="absolute inset-0 bg-bg-card rounded-lg -z-10 shadow-xs border border-border/40"
+                  className="absolute inset-0 bg-nav-activeBg rounded-full -z-10"
                   transition={{ duration: 0.15 }}
                 />
               )}
-              <TimerIcon className="w-3.5 h-3.5 text-primary" />
+              <TimerIcon className="w-4 h-4" />
               <span>Focus Timer</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('records')}
-              className={`relative flex items-center gap-1.5 h-7 px-3 text-xs font-sans font-medium rounded-lg transition-colors cursor-pointer z-10 ${
-                activeTab === 'records' ? 'text-txt-primary shadow-xs font-semibold' : 'text-txt-secondary hover:text-txt-primary'
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-label-lg tabular-nums transition-colors cursor-pointer z-10 ${
+                activeTab === 'records'
+                  ? 'text-nav-activeText'
+                  : 'text-txt-secondary hover:text-txt-primary'
               }`}
             >
               {activeTab === 'records' && (
                 <motion.div
                   layoutId="timerMainTabPill"
-                  className="absolute inset-0 bg-bg-card rounded-lg -z-10 shadow-xs border border-border/40"
+                  className="absolute inset-0 bg-nav-activeBg rounded-full -z-10"
                   transition={{ duration: 0.15 }}
                 />
               )}
-              <ListFilter className="w-3.5 h-3.5 text-txt-secondary" />
+              <ListFilter className="w-4 h-4" />
               <span>Records ({sessions.filter(s => s.status === 'saved').length})</span>
             </button>
           </div>
@@ -185,22 +208,22 @@ export const TimerModule: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/settings?tab=timer')}
-            className="h-9 w-9 bg-bg-card border border-border hover:bg-bg-hover text-txt-secondary hover:text-txt-primary rounded-lg flex items-center justify-center shadow-xs transition-colors cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full stitch-card text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer active:scale-[0.98]"
             title="Focus Timer Settings"
             aria-label="Focus Timer Settings"
           >
             <Settings className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </header>
 
       {/* Tab 1: Focus Timer Dashboard View */}
       {activeTab === 'focus' && (
-        <div className="space-y-6 sm:space-y-8">
-          {/* Main Top Grid: Timer Card (Left) & Current Session Form (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="flex flex-col gap-6">
+          {/* Main Top Grid: Timer Card (7 cols) & Current Session Form (5 cols) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left Column: Timer Card */}
-            <div className="lg:col-span-7 bg-bg-card border border-border rounded-2xl p-6 sm:p-7 shadow-card hover:shadow-card-hover transition-all space-y-4">
+            <section className="lg:col-span-7 stitch-card p-6 sm:p-8 flex flex-col items-center justify-between gap-7">
               {/* Pomodoro vs Stopwatch Toggle */}
               <ModeSelector
                 mode={state.mode}
@@ -209,8 +232,8 @@ export const TimerModule: React.FC = () => {
               />
 
               {/* Main Timer Display & Optional Pomodoro Cycle Sidecar */}
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-                <div className={state.mode === 'pomodoro' ? 'md:col-span-7' : 'md:col-span-12'}>
+              <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                <div className={state.mode === 'pomodoro' ? 'md:col-span-6' : 'md:col-span-12'}>
                   <TimerDial
                     mode={state.mode}
                     phase={state.phase}
@@ -222,7 +245,7 @@ export const TimerModule: React.FC = () => {
                 </div>
 
                 {state.mode === 'pomodoro' && (
-                  <div className="md:col-span-5 border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6 h-full">
+                  <div className="md:col-span-6 border-t md:border-t-0 md:border-l border-border/80 pt-5 md:pt-0 md:pl-6 h-full">
                     <PomodoroCycleCard
                       cycle={state.pomodoroCycle}
                       currentPhase={state.phase}
@@ -244,7 +267,7 @@ export const TimerModule: React.FC = () => {
                 onReset={reset}
                 disabled={isReadOnlyTab}
               />
-            </div>
+            </section>
 
             {/* Right Column: Current Session Form */}
             <div className="lg:col-span-5">
@@ -259,9 +282,9 @@ export const TimerModule: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Grid: Session Records Preview & Today's Focus Card */}
+          {/* Bottom Grid: Session Records (7 cols) & Today's Focus Card (5 cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8">
+            <div className="lg:col-span-7">
               <SessionRecordsTable
                 sessions={sessions}
                 onOpenManualModal={() => {
@@ -273,7 +296,7 @@ export const TimerModule: React.FC = () => {
               />
             </div>
 
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-5">
               <TodayFocusCard
                 summary={dailySummary}
                 config={config}

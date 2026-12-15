@@ -59,57 +59,99 @@ export const PinnedNotesSection: React.FC<PinnedNotesSectionProps> = ({
     onReorder(reordered.map((n) => n.id));
   };
 
-  // Icon badge renderer
-  const renderCardIcon = (note: Note) => {
+  // Accent palette matching Stitch (Blue, Emerald, Violet, Amber)
+  const getCardAccent = (note: Note, idx: number) => {
     const titleLower = note.title.toLowerCase();
-    const tagsLower = note.tags.map((t: string) => t.toLowerCase());
+    const tagsLower = (note.tags || []).map((t: string) => t.toLowerCase());
 
     if (note.icon === 'Code' || titleLower.includes('spring') || titleLower.includes('code') || tagsLower.includes('java')) {
-      return (
-        <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-primary border border-primary/20 flex items-center justify-center font-mono text-xs font-bold">
-          &lt;/&gt;
-        </div>
-      );
+      return {
+        iconBg: 'bg-nav-activeBg text-primary',
+        pinColor: 'text-primary fill-primary',
+        hoverBorder: 'hover:border-primary/60',
+        tagClass: 'bg-nav-activeBg text-primary',
+        icon: <Code className="w-4 h-4" />,
+      };
     }
     if (note.icon === 'BookOpen' || titleLower.includes('rag') || titleLower.includes('concept') || tagsLower.includes('ai')) {
-      return (
-        <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center">
-          <BookOpen className="w-4 h-4" />
-        </div>
-      );
+      return {
+        iconBg: 'bg-stitch-violet-bg dark:bg-violet-500/15 text-stitch-violet dark:text-violet-400',
+        pinColor: 'text-stitch-violet dark:text-violet-400 fill-current',
+        hoverBorder: 'hover:border-stitch-violet/60',
+        tagClass: 'bg-stitch-violet-bg dark:bg-violet-500/15 text-primary dark:text-violet-300',
+        icon: <BookOpen className="w-4 h-4" />,
+      };
     }
-    if (note.icon === 'Target' || titleLower.includes('goal') || titleLower.includes('plan') || tagsLower.includes('goals')) {
-      return (
-        <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 border border-rose-500/20 flex items-center justify-center">
-          <Target className="w-4 h-4" />
-        </div>
-      );
+    if (note.icon === 'Target' || titleLower.includes('security') || titleLower.includes('auth') || tagsLower.includes('auth')) {
+      return {
+        iconBg: 'bg-stitch-emerald-bg dark:bg-emerald-500/15 text-stitch-emerald dark:text-emerald-400',
+        pinColor: 'text-stitch-emerald dark:text-emerald-400 fill-current',
+        hoverBorder: 'hover:border-stitch-emerald/60',
+        tagClass: 'bg-stitch-emerald-bg dark:bg-emerald-500/15 text-stitch-emerald dark:text-emerald-300',
+        icon: <Target className="w-4 h-4" />,
+      };
     }
-    return (
-      <div className="w-8 h-8 rounded-lg bg-bg-subtle text-txt-secondary border border-border/60 flex items-center justify-center">
-        <FileText className="w-4 h-4" />
-      </div>
-    );
+
+    const cycle = idx % 4;
+    if (cycle === 1) {
+      return {
+        iconBg: 'bg-stitch-emerald-bg dark:bg-emerald-500/15 text-stitch-emerald dark:text-emerald-400',
+        pinColor: 'text-stitch-emerald dark:text-emerald-400 fill-current',
+        hoverBorder: 'hover:border-stitch-emerald/60',
+        tagClass: 'bg-stitch-emerald-bg dark:bg-emerald-500/15 text-stitch-emerald dark:text-emerald-300',
+        icon: <FileText className="w-4 h-4" />,
+      };
+    }
+    if (cycle === 2) {
+      return {
+        iconBg: 'bg-stitch-violet-bg dark:bg-violet-500/15 text-stitch-violet dark:text-violet-400',
+        pinColor: 'text-stitch-violet dark:text-violet-400 fill-current',
+        hoverBorder: 'hover:border-stitch-violet/60',
+        tagClass: 'bg-stitch-violet-bg dark:bg-violet-500/15 text-primary dark:text-violet-300',
+        icon: <FileText className="w-4 h-4" />,
+      };
+    }
+    if (cycle === 3) {
+      return {
+        iconBg: 'bg-stitch-amber-bg dark:bg-amber-500/15 text-amber-700 dark:text-amber-400',
+        pinColor: 'text-amber-600 dark:text-amber-400 fill-current',
+        hoverBorder: 'hover:border-stitch-amber/60',
+        tagClass: 'bg-stitch-amber-bg dark:bg-amber-500/15 text-amber-800 dark:text-amber-300',
+        icon: <FileText className="w-4 h-4" />,
+      };
+    }
+    return {
+      iconBg: 'bg-nav-activeBg text-primary',
+      pinColor: 'text-primary fill-primary',
+      hoverBorder: 'hover:border-primary/60',
+      tagClass: 'bg-nav-activeBg text-primary',
+      icon: <FileText className="w-4 h-4" />,
+    };
   };
 
   return (
-    <div className="space-y-2.5">
+    <section className="stitch-card p-6 sm:p-8 flex flex-col gap-5">
       {/* Section Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Pin className="w-4 h-4 text-primary fill-primary" />
-          <h2 className="text-sm font-bold text-txt-primary tracking-tight">Pinned Notes</h2>
-          <span className="text-xs text-txt-muted font-normal">({pinnedNotes.length})</span>
+        <div className="flex items-center gap-2.5">
+          <span className="w-8 h-8 rounded-full bg-nav-activeBg text-primary flex items-center justify-center shrink-0">
+            <Pin className="w-4 h-4" />
+          </span>
+          <h2 className="text-title-lg text-txt-primary tracking-tight">Pinned Notes</h2>
+          <span className="text-label-md bg-nav-activeBg text-primary px-2.5 py-0.5 rounded-full tabular-nums">
+            {pinnedNotes.length}
+          </span>
         </div>
-        <span className="text-xs text-txt-muted hidden sm:inline">Drag to reorder</span>
+        <span className="text-body-sm text-txt-muted hidden sm:inline">Drag to reorder</span>
       </div>
 
-      {/* Horizontal Carousel */}
-      <div className="flex items-stretch gap-3.5 overflow-x-auto pb-2 pt-1 px-0.5 scrollbar-thin snap-x scroll-smooth">
+      {/* 4-Column Responsive Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         <AnimatePresence mode="popLayout">
           {pinnedNotes.map((note, idx) => {
             const isDragging = draggedIndex === idx;
             const isOver = dragOverIndex === idx;
+            const accent = getCardAccent(note, idx);
 
             return (
               <div
@@ -123,17 +165,19 @@ export const PinnedNotesSection: React.FC<PinnedNotesSectionProps> = ({
                   setDraggedIndex(null);
                   setDragOverIndex(null);
                 }}
-                className="snap-start shrink-0"
+                className="h-full"
               >
                 <motion.div
                   layout
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{ opacity: isDragging ? 0.4 : 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ duration: 0.2 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
+                  transition={{ duration: 0.18 }}
                   onClick={() => onSelectNote(note.id)}
-                  className={`w-52 sm:w-56 h-full bg-bg-card border rounded-2xl p-4 shadow-card hover:shadow-card-hover transition-all duration-200 cursor-grab active:cursor-grabbing flex flex-col justify-between select-none group relative ${
-                    isOver ? 'border-primary ring-2 ring-primary/30 scale-[1.02]' : 'border-border hover:border-border-interactive'
+                  className={`h-full flex flex-col justify-between gap-4 bg-bg-subtle/70 border rounded-card p-5 transition-all duration-150 cursor-grab active:cursor-grabbing select-none group relative ${
+                    isOver
+                      ? 'border-primary ring-2 ring-primary/30 scale-[1.02]'
+                      : `border-border/80 ${accent.hoverBorder}`
                   }`}
                   role="button"
                   tabIndex={0}
@@ -145,9 +189,11 @@ export const PinnedNotesSection: React.FC<PinnedNotesSectionProps> = ({
                   }}
                   aria-label={`Pinned note: ${note.title}`}
                 >
-                  {/* Top Row: Icon Badge & Pin Icon */}
+                  {/* Top Row: Icon Badge & Unpin Button */}
                   <div className="flex items-start justify-between gap-2">
-                    {renderCardIcon(note)}
+                    <span className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${accent.iconBg}`}>
+                      {accent.icon}
+                    </span>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -156,32 +202,30 @@ export const PinnedNotesSection: React.FC<PinnedNotesSectionProps> = ({
                       }}
                       title="Unpin note"
                       aria-label="Unpin note"
-                      className="w-7 h-7 rounded-lg hover:bg-primary/10 text-primary flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-7 h-7 rounded-full hover:bg-bg-hover flex items-center justify-center transition-colors cursor-pointer"
                     >
-                      <Pin className="w-3.5 h-3.5 fill-primary text-primary" />
+                      <Pin className={`w-4 h-4 ${accent.pinColor}`} />
                     </button>
                   </div>
 
                   {/* Title */}
-                  <div className="mt-3 mb-2.5">
-                    <h3 className="font-semibold text-sm text-txt-primary group-hover:text-primary transition-colors line-clamp-1 leading-snug">
-                      {note.title || 'Untitled Note'}
-                    </h3>
-                  </div>
+                  <h3 className="text-title-md text-txt-primary group-hover:text-primary transition-colors line-clamp-2">
+                    {note.title || 'Untitled Note'}
+                  </h3>
 
                   {/* Tags */}
-                  <div className="flex flex-wrap items-center gap-1.5 mt-auto pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5 mt-auto">
                     {note.tags && note.tags.length > 0 ? (
                       note.tags.slice(0, 3).map((tag, tIdx) => (
                         <span
                           key={tIdx}
-                          className="text-xs font-medium px-2 py-0.5 rounded-md bg-bg-subtle text-txt-secondary border border-border/50 group-hover:border-primary/20 transition-colors"
+                          className={`text-label-sm px-2.5 py-0.5 rounded-full ${accent.tagClass}`}
                         >
                           #{tag}
                         </span>
                       ))
                     ) : (
-                      <span className="text-xs text-txt-muted italic">No tags</span>
+                      <span className="text-label-sm text-txt-muted italic">No tags</span>
                     )}
                   </div>
                 </motion.div>
@@ -190,6 +234,6 @@ export const PinnedNotesSection: React.FC<PinnedNotesSectionProps> = ({
           })}
         </AnimatePresence>
       </div>
-    </div>
+    </section>
   );
 };

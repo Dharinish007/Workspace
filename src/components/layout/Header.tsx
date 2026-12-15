@@ -77,6 +77,7 @@ export const Header: React.FC = () => {
           journal_notes: 'Journal & Notes',
           timer: 'Timer',
           cloud: 'Cloud Sync',
+          ai: 'AI & MCP',
           backup: 'Backup & Restore',
           security: 'Security',
         };
@@ -91,34 +92,36 @@ export const Header: React.FC = () => {
   }, [location.pathname, location.search, pages, selectedPageId, notes]);
 
   return (
-    <header className="h-16 px-4 md:px-6 lg:px-8 border-b border-border bg-bg-card/95 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between shrink-0 transition-colors duration-200">
+    <header className="h-16 px-6 md:px-8 border-b border-border bg-bg-header/95 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between shrink-0 transition-colors duration-200">
       {/* Left: Mobile hamburger menu toggle + Dynamic Page Title & Breadcrumbs */}
       <div className="flex items-center gap-3 min-w-0">
         <button
+          type="button"
           onClick={toggleMobileSidebar}
           aria-label="Open navigation drawer"
           title="Open navigation menu"
-          className="md:hidden w-9 h-9 rounded-xl border border-border-interactive/60 hover:border-border-interactive bg-bg-card hover:bg-bg-hover text-txt-secondary hover:text-txt-primary flex items-center justify-center transition-colors cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
+          className="md:hidden w-9 h-9 rounded-control border border-border bg-bg-card hover:bg-bg-hover text-txt-secondary hover:text-txt-primary flex items-center justify-center transition-colors cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
         >
           <Menu className="w-5 h-5 text-txt-primary" />
         </button>
 
         <div className="min-w-0">
           {breadcrumb ? (
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm">
+            <div className="flex items-center gap-1.5 text-body-sm">
               <button
+                type="button"
                 onClick={() => navigate(breadcrumb.parentPath)}
                 className="text-txt-muted hover:text-txt-primary font-medium transition-colors cursor-pointer truncate"
               >
                 {breadcrumb.parent}
               </button>
               <ChevronRight className="w-3.5 h-3.5 text-txt-muted shrink-0" />
-              <h1 className="font-bold font-serif text-txt-primary tracking-tight truncate select-none text-base sm:text-lg">
+              <h1 className="font-semibold text-txt-primary tracking-tight truncate select-none text-title-lg">
                 {breadcrumb.current}
               </h1>
             </div>
           ) : (
-            <h1 className="text-lg sm:text-xl font-bold font-serif text-txt-primary tracking-tight truncate select-none">
+            <h1 className="text-title-lg font-semibold text-txt-primary tracking-tight truncate select-none">
               {pageTitle}
             </h1>
           )}

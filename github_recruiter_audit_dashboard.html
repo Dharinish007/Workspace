@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Executive Developer Audit & Portfolio Roadmap — Dharinish</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --surface: #121824;
+  --surface-card: #182234;
+  --surface-hover: #1f2c42;
+  --border: #233148;
+  --border-light: #2e4160;
+  --text: #f0f4fc;
+  --text-muted: #8b9bb4;
+  --text-dim: #5c6c84;
+  --accent: #38bdf8;
+  --accent-glow: rgba(56, 189, 248, 0.15);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --purple: #a855f7;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.55;
+  padding: 0 0 80px 0;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.container { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(18, 24, 36, 0.85);
+  backdrop-filter: blur(16px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding: 16px 0;
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-badge {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  letter-spacing: 0.5px;
+}
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toggle-btn {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+.toggle-btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+.toggle-btn.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: white;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+}
+
+/* Hero */
+.hero {
+  padding: 48px 0 32px 0;
+}
+.hero-tag {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+.hero-title {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #ffffff 60%, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-desc {
+  color: var(--text-muted);
+  font-size: 16px;
+  max-width: 840px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+}
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
+}
+.metric-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.metric-card:hover { transform: translateY(-2px); border-color: var(--border-light); }
+.metric-val {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.metric-val span { color: var(--accent); font-size: 20px; }
+.metric-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Timeline section */
+.timeline-section {
+  margin: 36px 0 54px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+}
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+.section-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.timeline-container {
+  overflow-x: auto;
+  padding: 18px 6px;
+}
+.timeline-track {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  min-width: 1400px;
+  padding-bottom: 20px;
+}
+.timeline-track::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  background: linear-gradient(90deg, #1e293b, var(--accent), #10b981);
+  z-index: 1;
+}
+.node-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  text-align: center;
+  padding: 0 4px;
+  cursor: pointer;
+}
+.node-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-card);
+  border: 3px solid var(--accent);
+  margin-bottom: 12px;
+  transition: all 0.2s;
+}
+.node-item:hover .node-dot {
+  transform: scale(1.4);
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+.node-date {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.node-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.node-gap {
+  font-size: 9px;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.1);
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* Filters */
+.filters-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { color: var(--text); border-color: var(--border-light); }
+.filter-btn.active { background: var(--accent); color: #0b0f17; border-color: var(--accent); font-weight: 700; }
+.search-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  outline: none;
+  min-width: 240px;
+}
+.search-input:focus { border-color: var(--accent); }
+
+/* Project Cards Grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-light);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+.card.flagship-border {
+  border-top: 3px solid var(--accent);
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+  gap: 12px;
+}
+.card-title-group h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.card-date {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.score-badge {
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.score-badge.high { color: var(--success); border-color: rgba(52, 211, 153, 0.3); }
+.score-badge.mid { color: var(--warning); border-color: rgba(251, 191, 36, 0.3); }
+.score-badge.low { color: var(--danger); border-color: rgba(248, 113, 113, 0.3); }
+
+.card-headline {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+  flex-grow: 1;
+}
+.stack-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: #94a3b8;
+}
+
+/* Progress & Rubrics bar */
+.card-metrics {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.progress-bar-bg {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8);
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.details-btn {
+  background: transparent;
+  border: 1px solid var(--border-light);
+  color: var(--accent);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.details-btn:hover { background: var(--accent); color: #0b0f17; }
+
+/* Modal Drawer */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.active { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  max-width: 860px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  padding: 32px;
+  position: relative;
+}
+.modal-close {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-close:hover { color: var(--text); border-color: var(--accent); }
+.modal-section { margin-bottom: 24px; }
+.modal-section h4 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.rubric-box {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  text-align: center;
+}
+.rubric-box strong { font-size: 18px; color: var(--text); }
+.rubric-box small { display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; margin-top: 2px; }
+
+.copy-box {
+  background: var(--surface-card);
+  border: 1px dashed var(--border-light);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: monospace;
+  font-size: 13px;
+  color: #e2e8f0;
+  position: relative;
+  line-height: 1.5;
+}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: var(--border);
+  color: var(--text);
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--accent); color: #0b0f17; }
+
+/* Consolidation Blueprint Card */
+.blueprint-card {
+  background: linear-gradient(135deg, rgba(18, 24, 36, 0.95), rgba(24, 34, 52, 0.95));
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 32px;
+  margin-top: 48px;
+}
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+.plan-col {
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.plan-col h4 {
+  font-size: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-col ul {
+  list-style: none;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.plan-col li {
+  margin-bottom: 8px;
+  position: relative;
+  padding-left: 16px;
+}
+.plan-col li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+
+@media(max-width: 768px) {
+  .rubric-grid { grid-template-columns: repeat(2, 1fr); }
+  .cards-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-row">
+    <div class="brand">
+      <span class="brand-badge">EXECUTIVE AUDIT</span>
+      <span class="brand-title">Dharinish / GitHub Engineering Architecture</span>
+    </div>
+    <div class="header-controls">
+      <button class="toggle-btn" id="recruiterToggle" onclick="toggleRecruiterMode()">
+        <span>🎯 Recruiter 60s Fast-Track</span>
+      </button>
+      <button class="toggle-btn" onclick="exportAuditReport()">
+        <span>📥 Export Report JSON</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-tag">Verified Public Repository Analysis · Nov 2026</div>
+    <h1 class="hero-title">Engineering Systems Portfolio & Tier-1 Recruiter Audit</h1>
+    <p class="hero-desc">
+      A comprehensive architectural assessment of <b>Dharinish007</b>. Evaluates system design patterns, production readiness, and engineering trajectory across 20 repositories—from foundational web experiments to enterprise microservices and autonomous AI agent policy engines.
+    </p>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-val">20</div>
+        <div class="metric-label">Repositories Audited</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">9.4 <span>/ 10</span></div>
+        <div class="metric-label">Top Showcase (REVATHI)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">18</div>
+        <div class="metric-label">Banking Microservices (FinCore)</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">22 <span>Mo</span></div>
+        <div class="metric-label">Maturity Timeline</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Timeline Section -->
+  <section class="timeline-section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Connected Engineering Maturity Timeline</h2>
+        <p class="section-subtitle">Click any chronological node to inspect the architectural jump and elapsed days</p>
+      </div>
+      <div style="font-size: 12px; color: var(--accent); font-weight: 600;">
+        Jan 2025 ➔ Oct 2026
+      </div>
+    </div>
+    <div class="timeline-container">
+      <div class="timeline-track" id="timelineTrack"></div>
+    </div>
+  </section>
+
+  <!-- Filters & Search -->
+  <div class="filters-bar">
+    <div class="filter-tags" id="filterGroup">
+      <button class="filter-btn active" data-filter="all">All (20)</button>
+      <button class="filter-btn" data-filter="flagship">Flagship Showcases (5)</button>
+      <button class="filter-btn" data-filter="tooling">Product & Tooling (7)</button>
+      <button class="filter-btn" data-filter="domain">Domain & Trackers (4)</button>
+      <button class="filter-btn" data-filter="archive">Consolidation / Cleanup (4)</button>
+    </div>
+    <input type="text" class="search-input" id="searchInput" placeholder="Filter by tech stack or keyword...">
+  </div>
+
+  <!-- Cards Grid -->
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <!-- Target Portfolio Consolidation Blueprint -->
+  <section class="blueprint-card">
+    <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">Target 19–21 Portfolio Optimization Blueprint</h2>
+    <p style="color: var(--text-muted); font-size: 14px; max-width: 800px; line-height: 1.6;">
+      To optimize your profile for Tier-1 recruiters at Microsoft, Google, and Amazon, here is the exact consolidation strategy to transform 20 raw repositories into a cohesive, high-impact 19-to-21 showcase.
+    </p>
+
+    <div class="plan-grid">
+      <div class="plan-col">
+        <h4 style="color: var(--success);">1. Retain Core Flagships (5)</h4>
+        <ul>
+          <li><b>REVATHI</b> (PyPI 1.0.0 AI agent trust layer)</li>
+          <li><b>ecommerce-spring-react</b> (Angadi Spring Boot 3 + React)</li>
+          <li><b>fincore-digital-banking-platform</b> (18 microservices)</li>
+          <li><b>Claude_Gemini_proxy</b> (TypeScript SSE protocol adapter)</li>
+          <li><b>Magalir-tailoring</b> (Commercial MERN platform)</li>
+        </ul>
+      </div>
+
+      <div class="plan-col">
+        <h4 style="color: var(--accent);">2. Polish Active Tooling (7)</h4>
+        <ul>
+          <li><b>Workspace</b> (AI Agent Multi-Skill Environment)</li>
+          <li><b>Thinksolv_website</b> (Astro product showcase)</li>
+          <li><b>Jiraa</b> (TeamFlow MERN task management)</li>
+          <li><b>Resumify</b> (MERN resume evaluation platform)</li>
+          <li><b>tender</b> (Apify Actor Docker scraper)</li>
+          <li><b>first_portfolio</b> (Vite personal frontend baseline)</li>
+          <li><b>Dharinish007</b> (Curated profile README)</li>
+        </ul>
+      </div>
+
+      <div class="plan-col">
+        <h4 style="color: var(--danger);">3. Consolidate & Archive (2)</h4>
+        <ul>
+          <li><b>Archive `Sri-tailor`:</b> Delete committed node_modules; already superseded by Magalir.</li>
+          <li><b>Consolidate `MY_Thirukkural`:</b> Keep only `Thirukkural` as canonical.</li>
+          <li><i>Result: Drops portfolio to 18 clean active repos.</i></li>
+        </ul>
+      </div>
+
+      <div class="plan-col">
+        <h4 style="color: var(--purple);">4. High-Impact Slots (+2 to reach 20)</h4>
+        <ul>
+          <li><b>Populate `SQL_cheat_sheeet`:</b> Add real query optimization & indexing case studies.</li>
+          <li><b>Add DevOps / Kubernetes Sandbox:</b> Container orchestration & CI/CD deployment demo.</li>
+          <li><b>Clarify `claude-counter` attribution:</b> Document specific fork enhancements.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Deep Dive Detail Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+const projects = [{"id": "lts-html", "name": "LTS-HTML", "date": "2025-01-26", "days_to_next": 226, "phase": "Phase 1: Foundations & Client Web", "category": "foundation", "tier": "Tier 4: Learning Milestone", "stack": ["HTML5", "CSS"], "files_count": 7, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 100, "score_total": 3.0, "scores": {"arch": 2.5, "prod": 2.0, "impact": 3.0, "auth": 4.5}, "headline": "The Day-1 origin milestone marking the beginning of the engineering journey.", "arch_summary": "Static semantic HTML markup practicing DOM structure, headings, links, tables, and responsive viewport tags. Linear file layout without build tools or preprocessors.", "features": [{"name": "Semantic HTML layout structure", "done": true}, {"name": "Responsive viewport configurations", "done": true}, {"name": "CSS style integration", "done": true}, {"name": "Form inputs & basic validations", "done": true}], "recruiter_lens": "Signals the humble starting point of self-taught learning. Recruiters love seeing where you came from, but this should not be featured on a senior/mid resume.", "interview_defense": "Frame it as your baseline: 'Everyone starts at day zero with HTML. The real story is how I progressed from this to distributed banking microservices and AI agent policy engines in under two years.'", "resume_bullet": "Self-directed foundation in web fundamentals, rapidly advancing into full-stack engineering and distributed systems within 12 months.", "action_item": "Keep in profile history as an authentic Day-1 learning marker; do not pin.", "repo_url": "https://github.com/Dharinish007/LTS-HTML"}, {"id": "sri-tailor", "name": "Sri-tailor", "date": "2025-09-09", "days_to_next": 41, "phase": "Phase 1: Foundations & Client Web", "category": "archive", "tier": "Tier 4: Superceded / Redundant", "stack": ["TypeScript", "React", "Node.js"], "files_count": 54754, "tests": true, "docker": true, "workflows": true, "authorship": "Dharinish + committed node_modules", "completion": 40, "score_total": 2.5, "scores": {"arch": 3.0, "prod": 1.5, "impact": 2.0, "auth": 3.5}, "headline": "Early prototype attempt for tailoring business client portal.", "arch_summary": "Single initial commit containing an uncleaned repository with 54,000+ files due to node_modules checked into git history.", "features": [{"name": "Initial React component scaffolding", "done": true}, {"name": "TypeScript type declarations", "done": true}, {"name": "Production client features (moved to Magalir)", "done": false}], "recruiter_lens": "Committing node_modules is a well-known beginner red flag for senior engineering recruiters. It artificially bloats the repository size and indicates missing .gitignore discipline.", "interview_defense": "Acknowledge immediately: 'This was an unpolished first sprint where dependencies were committed by mistake before proper gitignore setup. I quickly realized this and rebuilt the client platform properly in Magalir-tailoring.'", "resume_bullet": "N/A \u2014 Superseded by Magalir-tailoring.", "action_item": "Immediate Action: Archive or delete this repository to keep your profile clean and eliminate the committed node_modules signal.", "repo_url": "https://github.com/Dharinish007/Sri-tailor"}, {"id": "magalir-tailoring", "name": "Magalir-tailoring", "date": "2025-10-20", "days_to_next": 26, "phase": "Phase 1: Foundations & Client Web", "category": "flagship", "tier": "Tier 1: Core Showcase", "stack": ["MongoDB", "Express", "React", "Node.js", "Tailwind CSS", "JWT", "Bcrypt"], "files_count": 113, "tests": true, "docker": false, "workflows": false, "authorship": "100% A.Dharinish", "completion": 90, "score_total": 7.4, "scores": {"arch": 7.5, "prod": 6.8, "impact": 7.8, "auth": 8.5}, "headline": "Commercial MERN platform for a bespoke tailoring boutique with admin CRM.", "arch_summary": "Client-server architecture with Express REST controllers, Mongoose schemas, JWT cookie authorization, and Tailwind UI components. Features customer catalog, wishlist, inquiries, and an admin dashboard.", "features": [{"name": "User registration & JWT authentication", "done": true}, {"name": "Interactive customer design gallery & wishlist", "done": true}, {"name": "Admin dashboard for managing orders & catalog", "done": true}, {"name": "Contact & appointment booking forms", "done": true}, {"name": "Password pre-save middleware fix (P1)", "done": false}], "recruiter_lens": "Proves end-to-end commercial product capability for real local clients. Recruiters appreciate seeing applied software solving actual business workflow needs (orders, bookings, catalog).", "interview_defense": "Be ready for the password re-hash flaw in User.js: explain how Mongoose pre-save middleware behaves when `isModified('password')` is false, and how you fixed it with a clean `return next()` check.", "resume_bullet": "Engineered a full-stack MERN business platform featuring JWT-secured admin CRM, dynamic customer gallery, and order pipeline, serving active local tailoring client operations.", "action_item": "Merge `feature/test` into `main`, patch the password pre-save middleware bug, and remove demo credentials from the public README.", "repo_url": "https://github.com/Dharinish007/Magalir-tailoring"}, {"id": "thirukkural", "name": "Thirukkural", "date": "2025-11-15", "days_to_next": 12, "phase": "Phase 1: Foundations & Client Web", "category": "domain", "tier": "Tier 3: Domain & Cultural Tech", "stack": ["JavaScript", "Node.js", "Express", "React", "JSON Database"], "files_count": 80, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 85, "score_total": 6.8, "scores": {"arch": 6.5, "prod": 6.2, "impact": 7.2, "auth": 8.0}, "headline": "Digital Tamil classical literature encyclopedia and search API across 1,330 Kurals.", "arch_summary": "Structured JSON database indexing all 133 Athigarams and 1,330 couplets with bilingual English/Tamil explanations, paired with Express search endpoints and a lightweight frontend viewer.", "features": [{"name": "Structured dataset ingestion of 1,330 Kurals", "done": true}, {"name": "Section, Athigaram, and number-based indexing", "done": true}, {"name": "Bilingual explanations (Mu. Varadarajan & Pope)", "done": true}, {"name": "Responsive search & daily wisdom widget", "done": true}], "recruiter_lens": "Demonstrates domain data curation and cultural tech appreciation. Great conversation starter showing personal passion and dataset structuring beyond generic tutorial apps.", "interview_defense": "Explain your data structuring: how you modeled hierarchical metadata (Paal -> Iyal -> Athigaram -> Kural) and optimized search retrieval over 1,330 objects without external search engine overhead.", "resume_bullet": "Architected a bilingual literature search application structuring 1,330 classical Tamil couplets with hierarchical taxonomy indexing and sub-10ms localized query retrieval.", "action_item": "Keep as the sole canonical Thirukkural repo; add a clean OpenAPI/Swagger specification or interactive API demo.", "repo_url": "https://github.com/Dharinish007/Thirukkural"}, {"id": "my-thirukkural", "name": "MY_Thirukkural", "date": "2025-11-27", "days_to_next": 24, "phase": "Phase 1: Foundations & Client Web", "category": "archive", "tier": "Tier 4: Superceded / Redundant", "stack": ["JavaScript", "React"], "files_count": 34, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 30, "score_total": 3.2, "scores": {"arch": 3.5, "prod": 2.5, "impact": 2.5, "auth": 4.5}, "headline": "Secondary experiment sharing commit history with Thirukkural, with deleted frontend.", "arch_summary": "Partial duplicate created during development branching, where the frontend directory was subsequently deleted.", "features": [{"name": "Partial backend data schema", "done": true}, {"name": "Frontend directory (deleted in Nov 2025)", "done": false}], "recruiter_lens": "Having two repositories named Thirukkural and MY_Thirukkural looks like accidental repo duplication and dilutes focus.", "interview_defense": "N/A \u2014 Archive to prevent recruiter distraction.", "resume_bullet": "N/A \u2014 Consolidated into canonical Thirukkural repository.", "action_item": "Archive or delete this repository immediately to maintain a sharp 19-21 portfolio.", "repo_url": "https://github.com/Dharinish007/MY_Thirukkural"}, {"id": "dsa-tracker", "name": "DSA_Ultimate_tracker", "date": "2025-12-21", "days_to_next": 112, "phase": "Phase 1: Foundations & Client Web", "category": "domain", "tier": "Tier 3: Domain & Algorithms", "stack": ["HTML5", "CSS3", "JavaScript (Vanilla)"], "files_count": 1, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 75, "score_total": 5.8, "scores": {"arch": 5.0, "prod": 5.5, "impact": 6.0, "auth": 7.0}, "headline": "Interactive single-file dashboard for pattern-based DSA problem mastery.", "arch_summary": "Single self-contained interactive web application (\u2694\ufe0fDSA\ud83d\udc26\u200d\ud83d\udd25.html) with local state management for tracking LeetCode/GFG problem patterns (Sliding Window, Two Pointers, Monotonic Stack, DP).", "features": [{"name": "Pattern-based categorization of algorithmic problems", "done": true}, {"name": "Local progress tracking & checkbox persistence", "done": true}, {"name": "Difficulty filtering & revision indicators", "done": true}, {"name": "README documentation and installation guide", "done": false}], "recruiter_lens": "Shows interview discipline and methodical algorithmic preparation. Hiring managers like to see that you study algorithms by pattern rather than memorizing random solutions.", "interview_defense": "Discuss how pattern-matching (e.g. knowing when to apply Two Pointers vs Sliding Window vs Binary Search on Answer) accelerated your problem-solving velocity.", "resume_bullet": "Developed an interactive pattern-driven DSA dashboard categorizing 150+ core algorithmic problems with localized revision and completion telemetry.", "action_item": "Add a crisp README explaining the learning framework, and rename the file to index.html for instant GitHub Pages preview.", "repo_url": "https://github.com/Dharinish007/DSA_Ultimate_tracker"}, {"id": "sql-cheat-sheet", "name": "SQL_cheat_sheeet", "date": "2026-04-12", "days_to_next": 43, "phase": "Phase 2: Enterprise Backend & Systems", "category": "domain", "tier": "Tier 3: Opportunity Slot", "stack": ["SQL", "Database Design"], "files_count": 0, "tests": false, "docker": false, "workflows": false, "authorship": "Empty Repository", "completion": 0, "score_total": 1.0, "scores": {"arch": 1.0, "prod": 1.0, "impact": 1.0, "auth": 1.0}, "headline": "Currently empty repository designated for SQL mastery and query patterns.", "arch_summary": "Empty git tree. Represents a prime opportunity to build a high-signal production SQL repository.", "features": [{"name": "Advanced JOINs & Subqueries cheat sheet", "done": false}, {"name": "Window functions (ROW_NUMBER, DENSE_RANK, NTILE)", "done": false}, {"name": "Index optimization (B-Tree vs Hash, covering indexes)", "done": false}, {"name": "ACID transaction isolation levels & query explain plans", "done": false}], "recruiter_lens": "Empty repositories are an immediate negative signal during screening. They should either be filled with high-value technical content or deleted.", "interview_defense": "Either populate it immediately with top-tier SQL architectural notes or remove it prior to sending your profile to hiring teams.", "resume_bullet": "Authored comprehensive SQL query optimization guide covering window functions, CTEs, indexing strategies, and deadlock mitigation.", "action_item": "Populate with 5-7 production SQL architecture case studies (indexing, partitioning, locks, window functions) to turn this into an asset.", "repo_url": "https://github.com/Dharinish007/SQL_cheat_sheeet"}, {"id": "dharinish007-profile", "name": "Dharinish007", "date": "2026-05-25", "days_to_next": 15, "phase": "Phase 2: Enterprise Backend & Systems", "category": "branding", "tier": "Tier 2: Product & Tooling", "stack": ["Markdown", "GitHub Actions", "Metrics API"], "files_count": 2, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 85, "score_total": 6.5, "scores": {"arch": 6.0, "prod": 6.5, "impact": 7.0, "auth": 7.5}, "headline": "GitHub profile special landing page establishing personal developer brand.", "arch_summary": "Configured profile README with personal bio, technology skill badges, GitHub stats card integration, and highlighted project links.", "features": [{"name": "Developer introduction & contact links", "done": true}, {"name": "Technology stack badges (Java, Python, React, MERN)", "done": true}, {"name": "Dynamic GitHub streak/stats integration", "done": true}, {"name": "Pinned project curation matching top 4 flagship repos", "done": false}], "recruiter_lens": "The digital storefront of your GitHub profile. Recruiters look here first to judge whether you can articulate your technical specialization in 10 seconds.", "interview_defense": "Demonstrate intentional curation: pin your top 4 projects (REVATHI, ecommerce-spring-react, fincore, Claude_Gemini_proxy) to guide the interviewer directly to your best work.", "resume_bullet": "N/A \u2014 Developer Profile Branding.", "action_item": "Update pinned repositories to match your top 4 projects and ensure metrics match verifiable code.", "repo_url": "https://github.com/Dharinish007/Dharinish007"}, {"id": "first-portfolio", "name": "first_portfolio", "date": "2026-06-09", "days_to_next": 2, "phase": "Phase 2: Enterprise Backend & Systems", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["React 18", "Vite", "Tailwind CSS"], "files_count": 46, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 85, "score_total": 6.2, "scores": {"arch": 6.5, "prod": 5.8, "impact": 6.0, "auth": 7.5}, "headline": "Modular personal portfolio SPA built with React 18, Vite, and Tailwind.", "arch_summary": "Component-driven single page application cleanly modularized into Navbar, Hero, About, Skills, Education, Experience, Projects, Achievements, and Contact sections.", "features": [{"name": "Vite-powered fast React build configuration", "done": true}, {"name": "Clean modular component hierarchy in /src/pages", "done": true}, {"name": "Tailwind responsive styling across mobile/desktop", "done": true}, {"name": "Contact form integration & project links", "done": true}], "recruiter_lens": "Shows solid grasp of modern React component architecture, Vite bundling, and responsive Tailwind styling. A clean personal frontend baseline.", "interview_defense": "Explain component decomposition and how Vite's native ES module dev server outperforms legacy Webpack dev workflows.", "resume_bullet": "Built a responsive single-page portfolio in React 18 and Tailwind CSS utilizing modular component architecture and Vite for sub-second hot reloading.", "action_item": "Ensure all project demo links are active and consider adding dark mode or Framer Motion transitions.", "repo_url": "https://github.com/Dharinish007/first_portfolio"}, {"id": "jiraa", "name": "Jiraa", "date": "2026-06-11", "days_to_next": 8, "phase": "Phase 2: Enterprise Backend & Systems", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["TypeScript", "React", "Node.js", "Express", "MongoDB", "JWT"], "files_count": 59, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 70, "score_total": 7.0, "scores": {"arch": 7.2, "prod": 6.5, "impact": 7.0, "auth": 8.0}, "headline": "TeamFlow: Collaborative task & sprint management system with phase-driven learning specs.", "arch_summary": "Full-stack MERN issue tracking platform modeled after Jira. Features dual client/server structure, structured phase guides (README_PHASES.md), JWT middleware, task schemas, and project boards.", "features": [{"name": "Phase 1: Project setup & Mongoose data models", "done": true}, {"name": "Phase 2: JWT authentication & protected routes", "done": true}, {"name": "Structured learning architecture guide (README_PHASES)", "done": true}, {"name": "Phase 3: Drag-and-drop Kanban sprint board", "done": false}], "recruiter_lens": "Significantly better than previous audits claimed! The presence of README_PHASES.md proves structured architectural engineering discipline and methodical milestone execution.", "interview_defense": "Walk through your RBAC design for project spaces: how tasks relate to epics/sprints, how status transitions are guarded, and how optimistic UI updates reduce perceived latency.", "resume_bullet": "Developed 'TeamFlow' sprint management platform in TypeScript and Express, designing role-based project workspaces and JWT authorization pipelines.", "action_item": "Merge Phase 3 sprint board features, connect the React client to Express server endpoints, and make README_APP.md the root README.", "repo_url": "https://github.com/Dharinish007/Jiraa"}, {"id": "resumify", "name": "Resumify", "date": "2026-06-19", "days_to_next": 40, "phase": "Phase 2: Enterprise Backend & Systems", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["MongoDB", "Express", "React", "Node.js", "JWT", "Bcrypt"], "files_count": 40, "tests": true, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 65, "score_total": 6.7, "scores": {"arch": 6.8, "prod": 6.2, "impact": 6.8, "auth": 7.5}, "headline": "AI-assisted resume evaluator and builder platform with authenticated candidate profiles.", "arch_summary": "MERN architecture with candidate authentication, secure token exchange, resume schema definitions, and planned LLM scoring evaluation endpoints.", "features": [{"name": "User registration & Bcrypt password hashing", "done": true}, {"name": "JWT route authentication & session middleware", "done": true}, {"name": "Resume section data modeling (Experience, Education)", "done": true}, {"name": "AI scoring evaluation API integration", "done": false}], "recruiter_lens": "Strong relevance: HR tech projects immediately resonate with technical recruiters because they interact with ATS resume scoring every day.", "interview_defense": "Explain how you would connect Claude or Gemini to parse resume text against job descriptions and compute an objective compatibility index.", "resume_bullet": "Engineered MERN resume evaluation engine featuring secure JWT authentication and schema-driven career history serialization.", "action_item": "Hook up an AI analysis endpoint (e.g. Gemini 1.5 Flash via your proxy) to score resume keywords against target job descriptions.", "repo_url": "https://github.com/Dharinish007/Resumify"}, {"id": "fincore", "name": "fincore-digital-banking-platform", "date": "2026-07-29", "days_to_next": 5, "phase": "Phase 2: Enterprise Backend & Systems", "category": "flagship", "tier": "Tier 1: Core Showcase", "stack": ["Java 17/21", "Spring Boot 3", "Angular 18", "Microservices", "API Gateway", "Python"], "files_count": 18, "tests": false, "docker": false, "workflows": false, "authorship": "Infosys Team Integration (Team A + D Lead)", "completion": 85, "score_total": 8.6, "scores": {"arch": 8.8, "prod": 8.0, "impact": 9.2, "auth": 8.5}, "headline": "18-service enterprise core banking platform developed during Infosys Internship.", "arch_summary": "Distributed microservices topology spanning KYC, customer onboarding, account servicing, loan disbursement, payment settlement, audit logging, and centralized API Gateway with Python multi-service orchestrator (run_all.py). PR #30 contains 37 commits unifying Team A and Team D.", "features": [{"name": "18 specialized banking domain microservices", "done": true}, {"name": "Centralized API Gateway & cross-service routing", "done": true}, {"name": "Python multi-process service runner (run_all.py)", "done": true}, {"name": "Team A + Team D integration PR #30 (37 commits)", "done": true}, {"name": "Documentation secret rotation (P0 finding)", "done": false}], "recruiter_lens": "Premier enterprise evidence. Working on distributed microservices with cross-team PR integration during an Infosys program is top-tier resume material that Microsoft recruiters actively hunt for.", "interview_defense": "Address the TEAM-INTEGRATION.md secret: explain that the shared secret was a local mock contract between team branches, and explain how you would transition to HashiCorp Vault or AWS Secrets Manager in real production.", "resume_bullet": "Co-engineered an 18-microservice core banking ecosystem at Infosys across KYC, disbursement, and settlement; authored integration runner orchestrating concurrent Spring Boot instances behind an API Gateway.", "action_item": "Rotate the documented JWT secret in PR #30, add a microservices architecture diagram to the README, and stabilize the integration branch.", "repo_url": "https://github.com/Dharinish007/fincore-digital-banking-platform"}, {"id": "angadi-ecommerce", "name": "ecommerce-spring-react", "date": "2026-08-03", "days_to_next": 12, "phase": "Phase 2: Enterprise Backend & Systems", "category": "flagship", "tier": "Tier 1: Core Showcase", "stack": ["Java 21", "Spring Boot 3.5.6", "React", "TypeScript", "Flyway", "MySQL", "JPA/Hibernate"], "files_count": 236, "tests": true, "docker": false, "workflows": false, "authorship": "100% DHARINISH A", "completion": 92, "score_total": 8.9, "scores": {"arch": 9.0, "prod": 8.6, "impact": 9.0, "auth": 9.2}, "headline": "'Angadi' enterprise e-commerce backend with ACID transactions, atomic stock decrement, and Flyway schema migrations.", "arch_summary": "Tier-1 enterprise backend architecture: transactional order orchestration, authoritative server-side pricing, atomic SQL stock controls preventing overselling, pessimistic cart row locking, HttpOnly JWT cookies, Flyway automated migrations, and comprehensive integration tests.", "features": [{"name": "Authoritative server-side pricing & order recalculation", "done": true}, {"name": "Atomic inventory decrement & concurrency protection", "done": true}, {"name": "Flyway database migration versioning (V1__init_schema)", "done": true}, {"name": "HttpOnly/SameSite JWT cookie authentication & RBAC", "done": true}, {"name": "Order retry idempotency ownership verification (P0)", "done": false}], "recruiter_lens": "Exceptional backend engineering signal. Shows mastery of enterprise Java, transactional boundaries, concurrency, and real relational schema versioning that goes far beyond generic tutorial storefronts.", "interview_defense": "Explain how atomic SQL queries (`UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?`) eliminate race conditions during flash sales, and walk through your fix for the OrderServiceImpl payment ID check.", "resume_bullet": "Architected 'Angadi' e-commerce backend in Spring Boot 3 & Java 21, implementing atomic SQL inventory locks, Flyway schema migrations, and secure HttpOnly JWT authentication sustaining concurrent checkout transactions.", "action_item": "Patch the P0 idempotency check in OrderServiceImpl to verify user ownership before returning order DTOs, and disable default demo seed credentials in production profiles.", "repo_url": "https://github.com/Dharinish007/ecommerce-spring-react"}, {"id": "tender-scraper", "name": "tender", "date": "2026-08-15", "days_to_next": 33, "phase": "Phase 2: Enterprise Backend & Systems", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["JavaScript", "Node.js", "Docker", "Apify SDK"], "files_count": 5, "tests": false, "docker": true, "workflows": false, "authorship": "100% Dharinish", "completion": 80, "score_total": 7.0, "scores": {"arch": 7.2, "prod": 7.0, "impact": 6.8, "auth": 7.5}, "headline": "Containerized Tender Document Scraper developed as a production-grade Apify Actor.", "arch_summary": "Serverless containerized web scraping actor configured with Apify SDK (actor.json, INPUT_SCHEMA.json, Dockerfile) designed to crawl, parse, and extract government tender and procurement PDFs at scale.", "features": [{"name": "Apify Actor specification & configuration (actor.json)", "done": true}, {"name": "Input schema validation with typed parameter constraints", "done": true}, {"name": "Dockerfile container build for cloud execution", "done": true}, {"name": "Document crawling & automated PDF extraction", "done": true}], "recruiter_lens": "High novelty and cloud specialization. Building containerized scrapers on top of Apify and Docker demonstrates understanding of headless web automation, anti-bot navigation, and distributed crawling.", "interview_defense": "Explain how Apify Actors differ from local scripts: cloud container lifecycle, proxy rotation, input schema validation, and persisting extracted artifacts to key-value stores.", "resume_bullet": "Developed a containerized web scraping actor with Apify SDK and Docker, extracting and parsing government tender documents with dynamic schema validation.", "action_item": "Add a detailed README with sample input schemas and target procurement website examples.", "repo_url": "https://github.com/Dharinish007/tender"}, {"id": "thinksolv-website", "name": "Thinksolv_website", "date": "2026-09-17", "days_to_next": 3, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["Astro", "TypeScript", "Tailwind CSS", "Schema.org SEO"], "files_count": 44, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish", "completion": 88, "score_total": 7.6, "scores": {"arch": 7.8, "prod": 7.4, "impact": 7.5, "auth": 8.0}, "headline": "High-performance Astro marketing website for extension software products with Schema.org SEO.", "arch_summary": "Modern content-driven static-first architecture utilizing Astro islands, responsive Tailwind design, JSON-LD structured metadata, canonical tags, and accessible motion controls.", "features": [{"name": "Astro component-based page architecture", "done": true}, {"name": "Dynamic product catalog filtering", "done": true}, {"name": "Schema.org JSON-LD structured data for rich search results", "done": true}, {"name": "ARIA keyboard accessibility on product filter tabs", "done": false}], "recruiter_lens": "Highlights cutting-edge modern frontend stack knowledge (Astro 4+) and search engine optimization. Demonstrates that you choose the right tool for the job (Astro for content/speed, React for stateful apps).", "interview_defense": "Explain the architectural advantages of Astro's zero-JS-by-default island architecture over traditional client-rendered Single Page Applications for marketing and conversion.", "resume_bullet": "Engineered corporate product showcase in Astro and TypeScript with sub-second LCP, zero client JS overhead, and Schema.org structured metadata for search indexation.", "action_item": "Upgrade filter tabs from basic ARIA attributes to standard roving tabindex arrow-key navigation.", "repo_url": "https://github.com/Dharinish007/Thinksolv_website"}, {"id": "claude-counter", "name": "claude-counter", "date": "2026-09-20", "days_to_next": 3, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["JavaScript", "Chrome Extension MV3", "Userscript", "DOM APIs"], "files_count": 28, "tests": false, "docker": false, "workflows": false, "authorship": "bxzing / shellac (Upstream Contributors)", "completion": 85, "score_total": 5.5, "scores": {"arch": 6.5, "prod": 6.0, "impact": 6.5, "auth": 3.0}, "headline": "Manifest V3 browser extension monitoring Claude.ai token consumption and rate limit reset windows.", "arch_summary": "Browser extension injecting real-time HUD into claude.ai interface, computing approximate conversation token lengths, cache timer countdowns, and weekly quota gauges.", "features": [{"name": "Manifest V3 background worker & content script", "done": true}, {"name": "Real-time token estimate calculation", "done": true}, {"name": "Rate limit reset timer countdown display", "done": true}, {"name": "Clear upstream author attribution", "done": false}], "recruiter_lens": "Caveat: Recruiters auditing git commits will note the primary commits are authored by shellac/bxzing. If claimed as solo original work, it triggers an integrity red flag. Must be presented as a fork/enhancement.", "interview_defense": "State clearly: 'This is an open-source tool for Claude.ai power users that I forked and contributed to locally. My focus was inspecting DOM stream mutations and token counter behavior.'", "resume_bullet": "Maintained Manifest V3 browser extension tracking real-time LLM token utilization and rate-limit countdown windows on conversational AI interfaces.", "action_item": "Update README with clear attribution to upstream creators, specifying your exact personal additions.", "repo_url": "https://github.com/Dharinish007/claude-counter"}, {"id": "claude-gemini-proxy", "name": "Claude_Gemini_proxy", "date": "2026-09-23", "days_to_next": 1, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "flagship", "tier": "Tier 1: Core Showcase", "stack": ["TypeScript", "Node.js", "Server-Sent Events (SSE)", "Gemini API", "Anthropic Protocol"], "files_count": 15, "tests": false, "docker": false, "workflows": false, "authorship": "100% Dharinish007", "completion": 90, "score_total": 8.4, "scores": {"arch": 8.6, "prod": 7.8, "impact": 8.8, "auth": 9.2}, "headline": "Protocol adapter proxy routing Anthropic-format /v1/messages traffic to Google Gemini with SSE streaming.", "arch_summary": "High-utility API gateway translating Claude Code's native JSON payloads and function calling conventions into Gemini 1.5 format, handling SSE stream transformations, token estimation, and automatic 429/503 fallback routing.", "features": [{"name": "Anthropic /v1/messages API translation to Google Gemini", "done": true}, {"name": "Server-Sent Events (SSE) streaming translation pipeline", "done": true}, {"name": "Tool calling / function declaration parameter conversion", "done": true}, {"name": "Automatic rate-limit (429/503) model fallback mechanisms", "done": true}, {"name": "Inbound bearer authentication & payload size caps", "done": false}], "recruiter_lens": "Exceptionally high practical value. Top AI recruiters love seeing engineers who build protocol translators and infrastructure adapters that bridge different proprietary LLM platforms.", "interview_defense": "Discuss how you mapped Anthropic's tool_use and tool_result blocks to Gemini's functionCall and functionResponse format, and how SSE chunk buffering avoids broken JSON stream tokens.", "resume_bullet": "Engineered high-throughput TypeScript API proxy converting Anthropic /v1/messages requests to Google Gemini format, implementing real-time SSE stream transformations and 429 backoff fallbacks.", "action_item": "Add inbound bearer auth check and maximum request body length protection before running outside localhost.", "repo_url": "https://github.com/Dharinish007/Claude_Gemini_proxy"}, {"id": "agentic-os", "name": "Agentic-OS", "date": "2026-09-24", "days_to_next": 14, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["Python", "PowerShell", "CLI", "Agent Rules", "Eval Harness"], "files_count": 255, "tests": true, "docker": false, "workflows": true, "authorship": "100% Dharinish007", "completion": 82, "score_total": 7.9, "scores": {"arch": 8.0, "prod": 7.5, "impact": 8.2, "auth": 8.8}, "headline": "Extensible AI agent runtime layer featuring skill registries, tool sync, and automated evaluation harnesses.", "arch_summary": "Predecessor and architectural research testbed for REVATHI. Features modular agent skills, automated installer scripts, tool hook adapters, and an A/B evaluation benchmark suite.", "features": [{"name": "Modular on-demand agent skill registry", "done": true}, {"name": "Automated cross-platform synchronization scripts", "done": true}, {"name": "A/B agent execution benchmark and evaluation harness", "done": true}, {"name": "Early prototype iterations of REVATHI safety hooks", "done": true}], "recruiter_lens": "Strong proof of sustained R&D. Shows how you conceptualized and validated agent infrastructure ideas in an experimental sandbox before distilling them into a production library.", "interview_defense": "Explain the relationship: 'Agentic-OS was my research platform where I experimented with agent skill registries and evaluation loops; once the guardrail patterns matured, I extracted them into REVATHI.'", "resume_bullet": "Developed an agentic runtime harness in Python with modular skill registries and automated benchmarking suites evaluating agent task success rates.", "action_item": "Label clearly in README as 'R&D Framework & Predecessor to REVATHI' to prevent recruiter confusion.", "repo_url": "https://github.com/Dharinish007/Agentic-OS"}, {"id": "revathi", "name": "REVATHI", "date": "2026-10-08", "days_to_next": 22, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "flagship", "tier": "Tier 1: Core Showcase", "stack": ["Python", "Policy Engine", "PyPI 1.0.0", "GitHub Actions", "pytest", "Hooks"], "files_count": 163, "tests": true, "docker": false, "workflows": true, "authorship": "100% Dharinish007", "completion": 94, "score_total": 9.4, "scores": {"arch": 9.5, "prod": 9.2, "impact": 9.6, "auth": 9.5}, "headline": "Published PyPI framework establishing a verifiable trust & safety layer for autonomous AI coding agents.", "arch_summary": "Top-tier AI systems engineering: multi-stage interception pipeline (before/after tool hooks), declarative safety policies, proof-before-done verifiers, atomic undo snapshots, tamper-evident hash-chained audit logging, approval-gated memory, and production adapters for Claude Code and Antigravity.", "features": [{"name": "Multi-stage hook interception pipeline for AI agent actions", "done": true}, {"name": "Tamper-evident hash-chained execution audit logs", "done": true}, {"name": "Atomic file undo snapshots & canary regression verification", "done": true}, {"name": "Official PyPI package release (v1.0.0 on 11 Oct 2026)", "done": true}, {"name": "Outer hook fail-open catch block hardening (P1 finding)", "done": false}], "recruiter_lens": "Crown Jewel project. Published on PyPI with automated CI tests, clean architecture, and solves the single hottest problem in modern software: preventing autonomous AI agents from causing irreversible system damage.", "interview_defense": "Walk through your threat model: how the pipeline intercepts tool calls before shell execution, how hash chains detect log tampering, and how you fixed the outer hook exception boundary in adapters/claude-code/hook.py to guarantee fail-closed behavior.", "resume_bullet": "Created REVATHI (PyPI 1.0.0), an open-source trust & safety engine for AI coding agents with policy interceptors, hash-chained audit logs, and atomic undo rollback mechanisms backed by CI test suites.", "action_item": "Patch the outer hook exception handling in hook.py to fail-closed on unhandled exceptions, and update README badge to PyPI 1.0.0.", "repo_url": "https://github.com/Dharinish007/REVATHI"}, {"id": "workspace", "name": "Workspace", "date": "2026-10-30", "days_to_next": 0, "phase": "Phase 3: AI Systems & Model Infrastructure", "category": "tooling", "tier": "Tier 2: Product & Tooling", "stack": ["TypeScript", "Multi-Agent Systems", "Design Systems", "gstack", "Security Audits"], "files_count": 164, "tests": true, "docker": false, "workflows": false, "authorship": "100% Dharinish007", "completion": 90, "score_total": 8.2, "scores": {"arch": 8.4, "prod": 8.0, "impact": 8.2, "auth": 8.8}, "headline": "Specialized multi-agent development environment equipped with 21 engineering skills and security audit suites.", "arch_summary": "Unified workspace coordinating AI engineering agents, curated design guidelines (Apple HIG, Framer Motion), security auditors (OWASP, Cloudflare), and Garry Tan (gstack) review workflows.", "features": [{"name": "Curated suite of 21 AI engineering skills and design tokens", "done": true}, {"name": "Pre-configured security review suites (CSO, OWASP)", "done": true}, {"name": "Garry Tan (gstack) review & canary testing workflows", "done": true}, {"name": "Agent execution policy & progressive disclosure rules", "done": true}], "recruiter_lens": "Shows elite developer tooling and orchestration maturity. Demonstrates that you don't just write code; you design high-efficiency agentic workflows and guardrails to amplify development speed.", "interview_defense": "Explain how structured agent skills (progressive disclosure, memory limits, and explicit tool boundaries) enable AI models to execute complex engineering tasks reliably without hallucinations.", "resume_bullet": "Configured an agentic developer workspace integrating 21 domain skills, automated security auditing suites, and design token contracts for multi-agent software delivery.", "action_item": "Maintain as your living development environment and document your custom orchestration patterns in the README.", "repo_url": "https://github.com/Dharinish007/Workspace"}];
+
+let currentFilter = 'all';
+let searchQuery = '';
+let isRecruiterFastTrack = false;
+
+function renderTimeline() {
+  const track = document.getElementById('timelineTrack');
+  track.innerHTML = projects.map((p, idx) => {
+    return `
+      <div class="node-item" onclick="openModal('${p.id}')">
+        <div class="node-date">${p.date.slice(5)}</div>
+        <div class="node-dot"></div>
+        <div class="node-name">${p.name}</div>
+        ${p.days_to_next > 0 ? `<div class="node-gap">+${p.days_to_next}d</div>` : '<div class="node-gap">Latest</div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const filtered = projects.filter(p => {
+    if (isRecruiterFastTrack) {
+      return p.category === 'flagship';
+    }
+    if (currentFilter !== 'all' && p.category !== currentFilter) {
+      return false;
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const matchName = p.name.toLowerCase().includes(q);
+      const matchStack = p.stack.some(s => s.toLowerCase().includes(q));
+      const matchDesc = p.headline.toLowerCase().includes(q);
+      return matchName || matchStack || matchDesc;
+    }
+    return true;
+  });
+
+  grid.innerHTML = filtered.map(p => {
+    const scoreClass = p.score_total >= 8.5 ? 'high' : (p.score_total >= 6.5 ? 'mid' : 'low');
+    const isFlagship = p.category === 'flagship';
+    return `
+      <div class="card ${isFlagship ? 'flagship-border' : ''}">
+        <div>
+          <div class="card-header">
+            <div class="card-title-group">
+              <h3>${p.name}</h3>
+              <div class="card-date">${p.date} · ${p.tier}</div>
+            </div>
+            <div class="score-badge ${scoreClass}">${p.score_total} / 10</div>
+          </div>
+          <p class="card-headline">${p.headline}</p>
+          <div class="stack-pills">
+            ${p.stack.map(s => `<span class="pill">${s}</span>`).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="card-metrics">
+            <div class="metric-row">
+              <span>Feature Completion</span>
+              <b>${p.completion}%</b>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" style="width: ${p.completion}%"></div>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <a href="${p.repo_url}" target="_blank" style="font-size: 12px; font-weight: 600;">GitHub Repo ↗</a>
+            <button class="details-btn" onclick="openModal('${p.id}')">Recruiter Tear-down 🔍</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openModal(id) {
+  const p = projects.find(item => item.id === id);
+  if (!p) return;
+
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+      <h2 style="font-size: 24px; font-weight: 800;">${p.name}</h2>
+      <span style="font-size: 16px; font-weight: 800; color: var(--accent);">${p.score_total} / 10 Recruiter Rating</span>
+    </div>
+    <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">${p.headline}</p>
+
+    <div class="modal-section">
+      <h4>Tier-1 Recruiter 4-Pillar Evaluation</h4>
+      <div class="rubric-grid">
+        <div class="rubric-box">
+          <strong>${p.scores.arch} / 10</strong>
+          <small>System Architecture</small>
+        </div>
+        <div class="rubric-box">
+          <strong>${p.scores.prod} / 10</strong>
+          <small>Production Readiness</small>
+        </div>
+        <div class="rubric-box">
+          <strong>${p.scores.impact} / 10</strong>
+          <small>Resume Impact</small>
+        </div>
+        <div class="rubric-box">
+          <strong>${p.scores.auth} / 10</strong>
+          <small>Code Authenticity</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Architecture & Design Topology</h4>
+      <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6;">${p.arch_summary}</p>
+    </div>
+
+    <div class="modal-section">
+      <h4>Verified Feature Implementation</h4>
+      <div style="display: grid; gap: 6px;">
+        ${p.features.map(f => `
+          <div style="font-size: 13px; display: flex; align-items: center; gap: 8px;">
+            <span style="color: ${f.done ? 'var(--success)' : 'var(--danger)'}; font-weight: bold;">${f.done ? '✓' : '✗'}</span>
+            <span style="color: ${f.done ? 'var(--text)' : 'var(--text-dim)'};">${f.name}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Recruiter Lens & Perception</h4>
+      <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6;">${p.recruiter_lens}</p>
+    </div>
+
+    <div class="modal-section">
+      <h4>Technical Interview Trap & Defense</h4>
+      <div style="background: rgba(251, 191, 36, 0.08); border-left: 3px solid var(--warning); padding: 12px 16px; border-radius: 4px; font-size: 13px; color: #fef08a;">
+        <b>Interview Talking Point:</b> ${p.interview_defense}
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Copyable Google XYZ-Style Resume Bullet</h4>
+      <div class="copy-box">
+        <button class="copy-btn" onclick="copyResumeBullet(this, '${p.id}')">Copy</button>
+        <span id="bullet-${p.id}">${p.resume_bullet}</span>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <h4>Recommended Portfolio Action</h4>
+      <div style="background: var(--surface-card); border: 1px solid var(--border); padding: 12px; border-radius: 8px; font-size: 13px; color: var(--accent);">
+        ${p.action_item}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+function copyResumeBullet(btn, id) {
+  const text = document.getElementById('bullet-' + id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerText = 'Copied!';
+    setTimeout(() => { btn.innerText = 'Copy'; }, 2000);
+  });
+}
+
+function toggleRecruiterMode() {
+  isRecruiterFastTrack = !isRecruiterFastTrack;
+  const btn = document.getElementById('recruiterToggle');
+  btn.classList.toggle('active', isRecruiterFastTrack);
+  renderCards();
+}
+
+function exportAuditReport() {
+  const data = {
+    account: "Dharinish007",
+    generatedAt: new Date().toISOString(),
+    totalRepositories: projects.length,
+    tier1Showcase: projects.filter(p => p.category === 'flagship'),
+    allProjects: projects
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "dharinish-github-executive-audit.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Event Listeners
+document.getElementById('filterGroup').addEventListener('click', (e) => {
+  if (e.target.classList.contains('filter-btn')) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    currentFilter = e.target.dataset.filter;
+    renderCards();
+  }
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderCards();
+});
+
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+// Init
+renderTimeline();
+renderCards();
+</script>
+</body>
+</html>

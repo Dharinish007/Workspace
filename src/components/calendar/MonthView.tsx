@@ -94,6 +94,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
     : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
   const todayStr = formatLocalDate(new Date());
+  const todayDowName = new Date().toLocaleDateString('en-US', { weekday: 'short' });
 
   const pagesMap = React.useMemo(() => new Map(pages.map(p => [p.id, p])), [pages]);
   const dayColorsMap = React.useMemo(() => new Map(dayColors.map(c => [c.date, c])), [dayColors]);
@@ -131,22 +132,29 @@ export const MonthView: React.FC<MonthViewProps> = ({
   }, [habitLogs]);
 
   return (
-    <div className="bg-bg-card border border-border rounded-2xl shadow-card overflow-hidden">
+    <section className="stitch-card overflow-hidden">
       {/* Day of Week Headers */}
-      <div className="grid grid-cols-7 border-b border-border bg-bg-subtle text-txt-secondary text-xs font-sans font-semibold text-center select-none">
+      <div className="grid grid-cols-7 bg-bg-subtle/70 border-b border-border text-center py-3 select-none">
         {dayHeaders.map(dayName => (
-          <div key={dayName} className="py-2.5">
+          <span
+            key={dayName}
+            className={`text-label-md font-semibold ${
+              dayName === todayDowName ? 'text-primary' : 'text-txt-secondary'
+            }`}
+          >
             {dayName}
-          </div>
+          </span>
         ))}
       </div>
 
       {/* Calendar Grid */}
-      <div className="grid grid-cols-7 divide-x divide-y divide-border">
-        {days.map(day => {
+      <div className="grid grid-cols-7">
+        {days.map((day, idx) => {
           const isToday = day.dateStr === todayStr;
           const isSelected = day.dateStr === selectedDate;
           const dayColorEntry = dayColorsMap.get(day.dateStr);
+          const hasRightBorder = (idx + 1) % 7 !== 0;
+          const hasBottomBorder = idx < days.length - 7;
 
           const cellDate = parseLocalDate(day.dateStr);
           const dow = (cellDate.getDay() + 6) % 7 + 1;
@@ -224,19 +232,27 @@ export const MonthView: React.FC<MonthViewProps> = ({
               key={day.dateStr}
               onClick={() => onSelectDate(day.dateStr)}
               style={day.isCurrentMonth ? getDayCellBackgroundStyle(dayColorEntry?.color, isDark) : {}}
-              className={`min-h-[105px] p-1.5 transition-colors duration-100 flex flex-col justify-between group relative cursor-pointer ${
-                !day.isCurrentMonth ? 'opacity-40 bg-bg-subtle/30' : 'hover:bg-bg-hover/30'
-              } ${isSelected ? 'ring-2 ring-primary ring-inset z-10' : ''}`}
+              className={`min-h-24 p-2.5 transition-colors duration-100 flex flex-col justify-between group relative cursor-pointer ${
+                hasRightBorder ? 'border-r border-border' : ''
+              } ${hasBottomBorder ? 'border-b border-border' : ''} ${
+                !day.isCurrentMonth ? 'opacity-45 bg-bg-subtle/30' : 'hover:bg-bg-hover/35'
+              } ${
+                isToday
+                  ? 'ring-2 ring-inset ring-primary bg-primary-light/50 z-10'
+                  : isSelected
+                  ? 'ring-2 ring-inset ring-primary/60 bg-bg-subtle/50 z-10'
+                  : ''
+              }`}
             >
               <div>
                 {/* Date header */}
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1.5">
                   <span
-                    className={`text-xs font-mono w-6 h-6 rounded-full flex items-center justify-center ${
+                    className={`text-label-md tabular-nums inline-flex items-center justify-center ${
                       isToday
-                        ? 'bg-primary text-white font-bold shadow-xs'
+                        ? 'w-7 h-7 rounded-full bg-primary text-white font-semibold shadow-xs'
                         : isSelected
-                        ? 'text-txt-primary font-bold bg-primary/20'
+                        ? 'w-7 h-7 rounded-full bg-primary/15 text-primary font-semibold'
                         : day.isCurrentMonth
                         ? 'text-txt-primary'
                         : 'text-txt-muted'
@@ -323,6 +339,6 @@ export const MonthView: React.FC<MonthViewProps> = ({
           );
         })}
       </div>
-    </div>
+    </section>
   );
 };

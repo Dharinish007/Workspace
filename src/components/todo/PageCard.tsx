@@ -26,43 +26,55 @@ export const PageCard: React.FC<PageCardProps> = ({ page, onOpenPage }) => {
   const previews = [...highPriority, ...otherPriority].slice(0, 5);
 
   return (
-    <div 
+    <div
       onClick={() => onOpenPage(page.id)}
-      className="bg-bg-card border border-border hover:border-border-interactive shadow-2xs hover:shadow-card rounded-2xl p-6 transition-colors duration-150 cursor-pointer flex flex-col justify-between group select-none min-h-[280px] h-full"
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpenPage(page.id);
+        }
+      }}
+      className="h-full stitch-card p-6 flex flex-col justify-between gap-6 hover:border-primary transition-colors duration-150 cursor-pointer group select-none"
       role="button"
       tabIndex={0}
       aria-label={`Open page ${page.name}`}
     >
-      <div>
-        {/* Card Header: Icon, Name, and Chevron */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3.5">
-            <div
-              className="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-xs flex-shrink-0"
-              style={{ backgroundColor: page.color }}
+      <div className="flex flex-col gap-5">
+        {/* Card Header: Circular Tinted Icon, Name, and Percentage Pill */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: `${page.color}1A`,
+                color: page.color,
+              }}
             >
-              <IconRenderer name={page.icon} className="w-6 h-6" />
-            </div>
-            <div className="overflow-hidden">
-              <h3 className="font-serif font-bold text-lg text-txt-primary group-hover:text-primary transition-colors flex items-center gap-1.5 tracking-tight truncate">
-                <span>{page.name}</span>
-                <ChevronRight className="w-4 h-4 text-txt-muted group-hover:translate-x-0.5 transition-transform flex-shrink-0" />
+              <IconRenderer name={page.icon} className="w-5 h-5" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-title-md text-txt-primary tracking-tight truncate group-hover:text-primary transition-colors">
+                {page.name}
               </h3>
-              <p className="text-xs font-sans text-txt-secondary font-medium mt-0.5">
+              <p className="text-body-sm text-txt-muted tabular-nums">
                 {totalCount} task{totalCount === 1 ? '' : 's'} · {completedCount} done
               </p>
             </div>
           </div>
 
-          <div className="text-right flex-shrink-0 ml-2">
-            <span className="text-sm font-mono font-bold text-txt-primary">
-              {completionPercentage}%
-            </span>
-          </div>
+          <span
+            className="text-label-md px-2.5 py-0.5 rounded-full tabular-nums shrink-0 font-semibold"
+            style={{
+              backgroundColor: `${page.color}1A`,
+              color: page.color,
+            }}
+          >
+            {completionPercentage}%
+          </span>
         </div>
 
-        {/* Progress bar */}
-        <div className="w-full bg-bg-subtle rounded-full h-2 mb-4 overflow-hidden border border-border">
+        {/* Slim Progress Bar */}
+        <div className="w-full h-1.5 rounded-full bg-bg-subtle overflow-hidden">
           <motion.div
             className="h-full rounded-full"
             initial={{ width: 0 }}
@@ -73,36 +85,37 @@ export const PageCard: React.FC<PageCardProps> = ({ page, onOpenPage }) => {
         </div>
 
         {/* Pending Previews (up to 5) */}
-        <div className="space-y-2 mt-2">
+        <div className="space-y-1.5">
           {previews.length === 0 ? (
-            <div className="py-6 text-center text-txt-muted text-xs font-sans font-medium">
+            <p className="text-body-sm text-txt-secondary text-center py-6">
               {totalCount === 0 ? 'No tasks yet' : 'All tasks completed'}
-            </div>
+            </p>
           ) : (
             previews.map(task => (
               <div
                 key={task.id}
                 onClick={e => e.stopPropagation()}
-                className="flex items-center justify-between gap-2.5 p-2 rounded-xl hover:bg-bg-subtle transition-colors text-xs font-sans group/item"
+                className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-bg-subtle transition-colors text-body-sm group/item"
               >
                 <div className="flex items-center gap-2.5 overflow-hidden flex-1">
                   <button
+                    type="button"
                     onClick={() => toggleTaskCompleted(task.id)}
-                    className="w-5 h-5 rounded-[6px] flex items-center justify-center border border-border bg-bg-card text-txt-muted hover:border-primary hover:text-primary transition-colors flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-4 h-4 rounded flex items-center justify-center border border-border bg-bg-card text-txt-muted hover:border-primary hover:text-primary transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     title="Mark complete"
                     aria-label={`Mark task ${task.title} complete`}
                   >
-                    <Square className="w-3.5 h-3.5" />
+                    <Square className="w-3 h-3" />
                   </button>
                   <span
-                    className="truncate text-txt-primary font-medium text-sm hover:text-primary transition-colors"
+                    className="truncate text-txt-primary font-medium hover:text-primary transition-colors"
                     title={task.title}
                   >
                     {task.title}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 flex-shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {task.priority === 'high' && (
                     <span className="text-xs font-bold text-red-600 dark:text-red-400">
                       <Flag className="w-3.5 h-3.5 fill-current" />
@@ -110,7 +123,7 @@ export const PageCard: React.FC<PageCardProps> = ({ page, onOpenPage }) => {
                   )}
                   {task.dueDate && (
                     <span
-                      className="text-xs font-mono font-medium text-txt-secondary bg-bg-subtle px-1.5 py-0.5 rounded border border-border"
+                      className="text-mono-sm font-mono text-txt-secondary bg-bg-subtle px-1.5 py-0.5 rounded border border-border tabular-nums"
                       title={`Due: ${task.dueDate}`}
                     >
                       {task.dueDate.slice(5)}
@@ -123,7 +136,11 @@ export const PageCard: React.FC<PageCardProps> = ({ page, onOpenPage }) => {
         </div>
       </div>
 
-      <div className="mt-5 pt-3.5 border-t border-border flex items-center justify-between text-xs font-sans font-semibold text-txt-secondary">
+      {/* Footer */}
+      <div
+        className="pt-4 border-t border-border/70 flex items-center justify-between text-label-lg"
+        style={{ color: page.color }}
+      >
         <span>Open Page</span>
         <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
       </div>

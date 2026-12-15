@@ -24,14 +24,14 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
 }) => {
   if (status === 'idle') {
     return (
-      <div className="flex items-center justify-center gap-3 mt-4">
+      <div className="flex items-center justify-center gap-3">
         <motion.button
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.96 }}
           type="button"
           disabled={disabled}
           onClick={onStart}
-          className="flex items-center justify-center gap-2 px-8 py-3 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 px-7 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-full text-label-lg shadow-xs transition-colors cursor-pointer disabled:opacity-50"
         >
           <Play className="w-4 h-4 fill-white" />
           <span>Start Focus</span>
@@ -42,7 +42,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
 
   if (status === 'running') {
     return (
-      <div className="flex items-center justify-center gap-3 mt-4">
+      <div className="flex items-center justify-center gap-3">
         {/* Pause Button */}
         <motion.button
           whileHover={{ scale: 1.02 }}
@@ -50,7 +50,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onPause}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-full text-label-lg shadow-xs transition-colors cursor-pointer"
         >
           <Pause className="w-4 h-4 fill-white" />
           <span>Pause</span>
@@ -63,7 +63,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onStop}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 border border-border hover:border-primary text-txt-primary rounded-xl font-semibold text-sm bg-bg-card hover:bg-bg-hover transition-colors shadow-2xs cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-border hover:border-primary text-txt-primary rounded-full text-label-lg bg-bg-card hover:bg-bg-hover transition-colors shadow-2xs cursor-pointer"
         >
           <Square className="w-4 h-4" />
           <span>Stop</span>
@@ -74,7 +74,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onReset}
-          className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-txt-muted hover:text-txt-primary rounded-xl font-medium text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-txt-muted hover:text-txt-primary hover:bg-bg-hover rounded-full text-label-md transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset</span>
@@ -85,7 +85,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
 
   if (status === 'paused') {
     return (
-      <div className="flex items-center justify-center gap-3 mt-4">
+      <div className="flex items-center justify-center gap-3">
         {/* Resume Button */}
         <motion.button
           whileHover={{ scale: 1.02 }}
@@ -93,7 +93,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onResume}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm shadow-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary-hover text-white rounded-full text-label-lg shadow-xs transition-colors cursor-pointer"
         >
           <Play className="w-4 h-4 fill-white" />
           <span>Resume</span>
@@ -106,7 +106,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onStop}
-          className="flex items-center justify-center gap-2 px-5 py-2.5 border border-border hover:border-primary text-txt-primary rounded-xl font-semibold text-sm bg-bg-card hover:bg-bg-hover transition-colors shadow-2xs cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-border hover:border-primary text-txt-primary rounded-full text-label-lg bg-bg-card hover:bg-bg-hover transition-colors shadow-2xs cursor-pointer"
         >
           <Square className="w-4 h-4" />
           <span>Stop</span>
@@ -117,7 +117,7 @@ export const TimerControls: React.FC<TimerControlsProps> = ({
           type="button"
           disabled={disabled}
           onClick={onReset}
-          className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-txt-muted hover:text-txt-primary rounded-xl font-medium text-xs transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-txt-muted hover:text-txt-primary hover:bg-bg-hover rounded-full text-label-md transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset</span>

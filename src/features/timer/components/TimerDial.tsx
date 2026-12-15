@@ -103,30 +103,30 @@ export const TimerDial: React.FC<TimerDialProps> = ({
         {/* Center Text Display */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
           {/* Phase Badge */}
-          <div className="flex items-center gap-1.5 text-xs font-medium text-txt-secondary bg-bg-subtle border border-border px-2.5 py-1 rounded-md mb-1">
-            <span className="text-primary">{renderPhaseIcon()}</span>
+          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-nav-activeBg text-nav-activeText text-label-md mb-1.5">
+            <span>{renderPhaseIcon()}</span>
             <span>{getPhaseLabel()}</span>
           </div>
 
           {/* Time Display */}
           <div 
-            className="font-bold text-5xl md:text-[56px] tracking-tight tabular-nums text-txt-primary my-1 font-mono leading-none"
+            className="font-mono text-mono-lg sm:text-[42px] font-bold tracking-tight tabular-nums text-txt-primary my-0.5 leading-none"
             aria-live="polite"
           >
             {formattedTime}
           </div>
 
           {/* Subtitle */}
-          <div className="text-xs text-txt-muted font-medium mt-1">
+          <div className="text-body-sm text-txt-muted tabular-nums mt-1.5">
             {mode === 'pomodoro' && formattedPlannedTime ? (
               <span>of {formattedPlannedTime}</span>
             ) : status === 'running' ? (
               <span className="flex items-center gap-1.5 text-primary font-medium">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block animate-pulse" />
                 Active Focus
               </span>
             ) : status === 'paused' ? (
-              <span className="text-amber-600 dark:text-amber-400 font-medium">Paused</span>
+              <span className="text-stitch-amber font-medium">Paused</span>
             ) : (
               <span>Ready</span>
             )}

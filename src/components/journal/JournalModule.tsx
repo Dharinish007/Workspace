@@ -9,12 +9,16 @@ import { generateUUID, nowISO, formatLocalDate } from '../../db/indexedDB';
 export const JournalModule: React.FC = () => {
   const { date } = useParams<{ date?: string }>();
   const navigate = useNavigate();
-  const { journalEntries, saveJournalEntry } = useWorkspace();
+  const { journalEntries, isJournalLoaded, ensureJournalLoaded, saveJournalEntry } = useWorkspace();
   const seededRef = useRef(false);
+
+  useEffect(() => {
+    void ensureJournalLoaded();
+  }, [ensureJournalLoaded]);
 
   // Seed sample initial journal entries if empty (matching the attached screenshot)
   useEffect(() => {
-    if (seededRef.current || journalEntries.length > 0) return;
+    if (!isJournalLoaded || seededRef.current || journalEntries.length > 0) return;
     seededRef.current = true;
 
     const seedEntries = async () => {

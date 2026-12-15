@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { formatLocalDate } from '../../db/indexedDB';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface DateSelectorPopoverProps {
   isCollapsed?: boolean;
@@ -235,21 +234,16 @@ export const DateSelectorPopover: React.FC<DateSelectorPopoverProps> = ({
       )}
 
       {/* Popover */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: isCollapsed ? 0 : 6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: isCollapsed ? 0 : 6 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            role="dialog"
-            aria-label={isCollapsed ? "Current date display" : "Date selector calendar"}
-            className={`absolute z-50 p-3 bg-bg-card border border-border rounded-2xl shadow-modal backdrop-blur-md select-none ${
-              isCollapsed
-                ? 'left-full ml-3 bottom-0 w-56'
-                : 'bottom-full mb-2 left-0 w-72'
-            }`}
-          >
+      {isOpen && (
+        <div
+          role="dialog"
+          aria-label={isCollapsed ? "Current date display" : "Date selector calendar"}
+          className={`absolute z-50 p-3 bg-bg-card border border-border rounded-2xl shadow-modal backdrop-blur-md select-none transition-all duration-150 ease-out ${
+            isCollapsed
+              ? 'left-full ml-3 bottom-0 w-56'
+              : 'bottom-full mb-2 left-0 w-72'
+          }`}
+        >
             {isCollapsed ? (
               /* Collapsed Mode: Shows the date alone (read-only date view, no date switching) */
               <div className="space-y-2">
@@ -371,9 +365,8 @@ export const DateSelectorPopover: React.FC<DateSelectorPopoverProps> = ({
                 </div>
               </>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 };

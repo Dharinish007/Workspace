@@ -10,7 +10,6 @@ import {
   LayoutGrid, 
   List as ListIcon, 
   ChevronDown, 
-  Search, 
   FileText,
   X,
   Settings
@@ -82,16 +81,30 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
   }, [notes]);
 
-  // Filtered notes based on Pinned toggle and selected tag
+  // Filtered & sorted notes based on Pinned toggle, selected tag, and sortOption
   const filteredNotes = useMemo(() => {
-    return notes.filter((note) => {
+    const filtered = notes.filter((note) => {
       if (isPinnedOnly && !note.pinned) return false;
       if (selectedTag && !note.tags.map((t: string) => t.toLowerCase()).includes(selectedTag.toLowerCase())) {
         return false;
       }
       return true;
     });
-  }, [notes, isPinnedOnly, selectedTag]);
+
+    return [...filtered].sort((a, b) => {
+      switch (sortOption) {
+        case 'oldest':
+          return new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime();
+        case 'title-asc':
+          return (a.title || '').localeCompare(b.title || '');
+        case 'title-desc':
+          return (b.title || '').localeCompare(a.title || '');
+        case 'recent':
+        default:
+          return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+      }
+    });
+  }, [notes, isPinnedOnly, selectedTag, sortOption]);
 
   // Separate pinned and remaining notes
   const pinnedNotes = useMemo(() => {
@@ -106,6 +119,13 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
     const remaining = isPinnedOnly ? [] : filteredNotes.filter((n) => !n.pinned);
     return groupNotesByLastModified(remaining);
   }, [filteredNotes, isPinnedOnly]);
+
+  // Masthead summary metrics
+  const totalPinnedCount = useMemo(() => notes.filter((n) => n.pinned).length, [notes]);
+  const recentNotesCount = useMemo(() => {
+    const groupedAll = groupNotesByLastModified(notes.filter((n) => !n.pinned));
+    return groupedAll.today.length + groupedAll.yesterday.length;
+  }, [notes]);
 
   // Handle file import selection
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -157,7 +177,7 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
       onDragOver={handleDragOverFile}
       onDragLeave={handleDragLeaveFile}
       onDrop={handleDropFile}
-      className="p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto space-y-6 relative min-h-full"
+      className="p-6 sm:p-8 lg:p-12 max-w-5xl w-full mx-auto flex flex-col gap-8 relative min-h-full"
     >
       {/* Drag & Drop File Overlay */}
       <AnimatePresence>
@@ -166,13 +186,13 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="absolute inset-0 z-40 bg-primary/10 border-2 border-dashed border-primary rounded-3xl backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center select-none"
+            className="absolute inset-0 z-40 bg-primary/10 border-2 border-dashed border-primary rounded-card backdrop-blur-xs flex flex-col items-center justify-center p-6 text-center select-none"
           >
-            <div className="w-16 h-16 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg mb-3">
+            <div className="w-16 h-16 rounded-card bg-primary text-white flex items-center justify-center shadow-lg mb-3">
               <Upload className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-bold text-txt-primary font-serif">Drop Markdown or Text files to import</h3>
-            <p className="text-xs text-txt-secondary mt-1">Supports .md and .txt files</p>
+            <h3 className="text-title-lg text-txt-primary">Drop Markdown or Text files to import</h3>
+            <p className="text-body-sm text-txt-secondary mt-1">Supports .md and .txt files</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -187,56 +207,73 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
         className="hidden"
       />
 
-      {/* Header Row: Title & Action Buttons */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-txt-primary tracking-tight">
-            My Notes
-          </h1>
-          <p className="text-xs sm:text-sm text-txt-secondary mt-1">
-            Capture ideas, learnings and important information.
-          </p>
+      {/* Editorial Masthead */}
+      <header className="flex flex-wrap items-end justify-between gap-6 pb-6 border-b border-border/80">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-label-sm font-semibold text-primary uppercase tracking-widest">
+              Knowledge Base
+            </span>
+            <h1 className="text-headline-lg sm:text-display-lg text-txt-primary tracking-tight tabular-nums text-balance">
+              My Notes
+            </h1>
+          </div>
+
+          {/* Inline Metrics */}
+          <div className="flex flex-wrap items-baseline gap-8">
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-primary">{totalPinnedCount}</span>
+              <span className="metric-secondary text-txt-secondary">pinned</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-emerald dark:text-emerald-400">{recentNotesCount}</span>
+              <span className="metric-secondary text-txt-secondary">recent</span>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="metric-primary text-stitch-violet dark:text-violet-400">{notes.length}</span>
+              <span className="metric-secondary text-txt-secondary">total notes</span>
+            </div>
+          </div>
         </div>
 
-        {/* Action Buttons: Import + New Note */}
+        {/* Action Buttons: Import + New Note + Settings */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="h-10 px-3.5 rounded-xl border border-border bg-bg-card hover:bg-bg-hover hover:border-primary/50 text-txt-secondary hover:text-txt-primary text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full stitch-card text-txt-primary hover:text-primary hover:border-primary/40 text-label-lg transition-colors cursor-pointer"
             title="Import Markdown or Text files (.md, .txt)"
           >
-            <Upload className="w-4 h-4 text-txt-muted" />
+            <Upload className="w-4 h-4 text-txt-secondary" />
             <span>Import</span>
           </button>
 
           <button
             type="button"
             onClick={onCreateNewNote}
-            className="h-10 px-4 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-semibold flex items-center gap-2 shadow-card hover:shadow-card-hover transition-all cursor-pointer group"
+            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-label-lg shadow-xs transition-colors cursor-pointer group"
           >
             <Plus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-200" />
             <span>New Note</span>
           </button>
 
-          {/* Module Settings Shortcut */}
           <motion.button
             whileTap={{ scale: 0.98 }}
             type="button"
             onClick={() => navigate('/settings?tab=journal_notes')}
-            className="h-10 w-10 bg-bg-card border border-border hover:bg-bg-hover text-txt-secondary hover:text-txt-primary rounded-xl flex items-center justify-center shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full stitch-card text-txt-secondary hover:text-txt-primary transition-colors cursor-pointer"
             title="Journal & Notes Settings"
             aria-label="Journal & Notes Settings"
           >
             <Settings className="w-4 h-4" />
           </motion.button>
         </div>
-      </div>
+      </header>
 
-      {/* Filter & Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
-        {/* Left: Filter Buttons */}
-        <div className="flex items-center gap-2 flex-wrap">
+      {/* Filter & View Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* Left: Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2">
           {/* All Notes / Sort Dropdown */}
           <div className="relative">
             <button
@@ -245,22 +282,26 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                 setIsSortDropdownOpen((prev) => !prev);
                 setIsTagDropdownOpen(false);
               }}
-              className="h-9 px-3 rounded-xl border border-border bg-bg-card hover:bg-bg-hover text-txt-secondary hover:text-txt-primary text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer shadow-2xs"
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-label-lg transition-colors cursor-pointer ${
+                !isPinnedOnly
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'stitch-card text-txt-primary hover:text-primary'
+              }`}
             >
               <span>{sortLabel}</span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+              <ChevronDown className="w-4 h-4 opacity-80" />
             </button>
 
             {isSortDropdownOpen && (
-              <div className="absolute left-0 top-10 z-30 bg-bg-card border border-border rounded-xl shadow-modal py-1.5 w-40 text-txt-primary text-xs">
+              <div className="absolute left-0 top-10 z-30 bg-bg-card border border-border rounded-card shadow-modal py-1.5 w-44 text-txt-primary text-body-sm">
                 <button
                   type="button"
                   onClick={() => {
                     setSortOption('recent');
                     setIsSortDropdownOpen(false);
                   }}
-                  className={`w-full px-3 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
-                    sortOption === 'recent' ? 'text-primary font-bold' : ''
+                  className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
+                    sortOption === 'recent' ? 'text-primary font-semibold' : ''
                   }`}
                 >
                   All Notes
@@ -271,8 +312,8 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                     setSortOption('oldest');
                     setIsSortDropdownOpen(false);
                   }}
-                  className={`w-full px-3 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
-                    sortOption === 'oldest' ? 'text-primary font-bold' : ''
+                  className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
+                    sortOption === 'oldest' ? 'text-primary font-semibold' : ''
                   }`}
                 >
                   Oldest First
@@ -283,31 +324,43 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                     setSortOption('title-asc');
                     setIsSortDropdownOpen(false);
                   }}
-                  className={`w-full px-3 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
-                    sortOption === 'title-asc' ? 'text-primary font-bold' : ''
+                  className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
+                    sortOption === 'title-asc' ? 'text-primary font-semibold' : ''
                   }`}
                 >
                   Title (A-Z)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSortOption('title-desc');
+                    setIsSortDropdownOpen(false);
+                  }}
+                  className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover transition-colors ${
+                    sortOption === 'title-desc' ? 'text-primary font-semibold' : ''
+                  }`}
+                >
+                  Title (Z-A)
                 </button>
               </div>
             )}
           </div>
 
-          {/* Pinned Toggle Button (OFF by default) */}
+          {/* Pinned Toggle Pill */}
           <button
             type="button"
             onClick={() => setIsPinnedOnly((prev) => !prev)}
-            className={`h-9 px-3 rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs ${
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-label-lg transition-colors cursor-pointer ${
               isPinnedOnly
-                ? 'bg-primary text-white font-semibold shadow-xs'
-                : 'border border-border bg-bg-card text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
+                ? 'bg-primary text-white shadow-xs'
+                : 'stitch-card text-txt-primary hover:text-primary'
             }`}
           >
-            <Pin className={`w-3.5 h-3.5 ${isPinnedOnly ? 'fill-white text-white' : ''}`} />
+            <Pin className={`w-3.5 h-3.5 ${isPinnedOnly ? 'fill-white text-white' : 'text-primary'}`} />
             <span>Pinned</span>
           </button>
 
-          {/* Tags Filter Dropdown */}
+          {/* Tags Filter Dropdown Pill */}
           <div className="relative">
             <button
               type="button"
@@ -315,31 +368,31 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                 setIsTagDropdownOpen((prev) => !prev);
                 setIsSortDropdownOpen(false);
               }}
-              className={`h-9 px-3 rounded-xl border text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs ${
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-label-lg transition-colors cursor-pointer ${
                 selectedTag
-                  ? 'border-primary/50 bg-primary/10 text-primary font-semibold'
-                  : 'border border-border bg-bg-card text-txt-secondary hover:text-txt-primary hover:bg-bg-hover font-medium'
+                  ? 'bg-nav-activeBg border border-primary/40 text-primary'
+                  : 'stitch-card text-txt-primary hover:text-primary'
               }`}
             >
-              <TagIcon className="w-3.5 h-3.5" />
+              <TagIcon className="w-3.5 h-3.5 text-stitch-violet dark:text-violet-400" />
               <span>{selectedTag ? `#${selectedTag}` : 'Tags'}</span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+              <ChevronDown className="w-4 h-4 opacity-70" />
             </button>
 
             {isTagDropdownOpen && (
-              <div className="absolute left-0 top-10 z-30 bg-bg-card border border-border rounded-xl shadow-modal py-1.5 w-48 max-h-60 overflow-y-auto scrollbar-thin text-txt-primary text-xs">
+              <div className="absolute left-0 top-10 z-30 bg-bg-card border border-border rounded-card shadow-modal py-1.5 w-48 max-h-60 overflow-y-auto scrollbar-thin text-txt-primary text-body-sm">
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedTag(null);
                     setIsTagDropdownOpen(false);
                   }}
-                  className={`w-full px-3 py-2 text-left font-medium hover:bg-bg-hover flex items-center justify-between transition-colors ${
-                    selectedTag === null ? 'text-primary font-bold bg-primary/10' : ''
+                  className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover flex items-center justify-between transition-colors ${
+                    selectedTag === null ? 'text-primary font-semibold bg-nav-activeBg' : ''
                   }`}
                 >
                   <span>All Tags</span>
-                  <span className="text-xs text-txt-muted">{notes.length}</span>
+                  <span className="text-label-sm text-txt-muted tabular-nums">{notes.length}</span>
                 </button>
                 {allTagsWithCount.map(({ tag, count }) => (
                   <button
@@ -349,12 +402,12 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                       setSelectedTag(tag);
                       setIsTagDropdownOpen(false);
                     }}
-                    className={`w-full px-3 py-2 text-left font-medium hover:bg-bg-hover flex items-center justify-between transition-colors ${
-                      selectedTag === tag ? 'text-primary font-bold bg-primary/10' : ''
+                    className={`w-full px-3.5 py-2 text-left font-medium hover:bg-bg-hover flex items-center justify-between transition-colors ${
+                      selectedTag === tag ? 'text-primary font-semibold bg-nav-activeBg' : ''
                     }`}
                   >
                     <span>#{tag}</span>
-                    <span className="text-xs text-txt-muted">{count}</span>
+                    <span className="text-label-sm text-txt-muted tabular-nums">{count}</span>
                   </button>
                 ))}
               </div>
@@ -366,26 +419,26 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
             <button
               type="button"
               onClick={() => setSelectedTag(null)}
-              className="inline-flex items-center gap-1 text-xs text-txt-muted hover:text-txt-primary py-1 px-2 rounded-lg hover:bg-bg-hover transition-colors"
+              className="inline-flex items-center gap-1 text-label-md text-txt-muted hover:text-txt-primary py-1.5 px-3 rounded-full hover:bg-bg-hover transition-colors cursor-pointer"
               title="Clear tag filter"
             >
-              <X className="w-3 h-3" />
-              <span>Clear tag</span>
+              <X className="w-3.5 h-3.5" />
+              <span>Clear</span>
             </button>
           )}
         </div>
 
         {/* Right: Grid / List View Toggle */}
-        <div className="flex items-center gap-1 bg-bg-card border border-border/80 p-0.5 rounded-xl shadow-2xs">
+        <div className="inline-flex items-center p-1 rounded-full stitch-card">
           <button
             type="button"
             onClick={() => setViewMode('grid')}
             title="Grid view"
             aria-label="Grid view"
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               viewMode === 'grid'
-                ? 'bg-bg-subtle text-primary shadow-xs'
-                : 'text-txt-muted hover:text-txt-primary'
+                ? 'bg-nav-activeBg text-nav-activeText'
+                : 'text-txt-secondary hover:text-txt-primary'
             }`}
           >
             <LayoutGrid className="w-4 h-4" />
@@ -395,10 +448,10 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
             onClick={() => setViewMode('list')}
             title="List view"
             aria-label="List view"
-            className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+            className={`p-2 rounded-full transition-colors cursor-pointer ${
               viewMode === 'list'
-                ? 'bg-bg-subtle text-primary shadow-xs'
-                : 'text-txt-muted hover:text-txt-primary'
+                ? 'bg-nav-activeBg text-nav-activeText'
+                : 'text-txt-secondary hover:text-txt-primary'
             }`}
           >
             <ListIcon className="w-4 h-4" />
@@ -406,7 +459,7 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
         </div>
       </div>
 
-      {/* Pinned Notes Section (Horizontal Carousel with Drag & Drop) */}
+      {/* Pinned Notes Section */}
       {pinnedNotes.length > 0 && (
         <PinnedNotesSection
           pinnedNotes={pinnedNotes}
@@ -418,14 +471,19 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
 
       {/* Date-Grouped Notes (Today, Yesterday, Older) */}
       {!isPinnedOnly && (
-        <div className="space-y-6 pt-2">
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch' : 'flex flex-col gap-6'}>
           {/* Today Group */}
           {groupedRemainingNotes.today.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-bold text-txt-primary tracking-tight">
-                {groupedRemainingNotes.todayLabel}
-              </h3>
-              <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'space-y-2.5'}>
+            <section className="stitch-card p-6 sm:p-8 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-title-lg text-txt-primary tracking-tight tabular-nums">
+                  {groupedRemainingNotes.todayLabel}
+                </h2>
+                <span className="text-label-sm bg-stitch-emerald-bg dark:bg-emerald-500/15 text-stitch-emerald dark:text-emerald-400 px-2.5 py-0.5 rounded-full tabular-nums">
+                  {groupedRemainingNotes.today.length} {groupedRemainingNotes.today.length === 1 ? 'note' : 'notes'}
+                </span>
+              </div>
+              <div className="flex flex-col gap-3">
                 {groupedRemainingNotes.today.map((note) => (
                   <NoteRow
                     key={note.id}
@@ -436,16 +494,21 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                   />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {/* Yesterday Group */}
           {groupedRemainingNotes.yesterday.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-bold text-txt-primary tracking-tight">
-                {groupedRemainingNotes.yesterdayLabel}
-              </h3>
-              <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'space-y-2.5'}>
+            <section className="stitch-card p-6 sm:p-8 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-title-lg text-txt-primary tracking-tight tabular-nums">
+                  {groupedRemainingNotes.yesterdayLabel}
+                </h2>
+                <span className="text-label-sm bg-stitch-violet-bg dark:bg-violet-500/15 text-primary dark:text-violet-300 px-2.5 py-0.5 rounded-full tabular-nums">
+                  {groupedRemainingNotes.yesterday.length} {groupedRemainingNotes.yesterday.length === 1 ? 'note' : 'notes'}
+                </span>
+              </div>
+              <div className="flex flex-col gap-3">
                 {groupedRemainingNotes.yesterday.map((note) => (
                   <NoteRow
                     key={note.id}
@@ -456,16 +519,21 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                   />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {/* Older Group */}
           {groupedRemainingNotes.older.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-bold text-txt-primary tracking-tight">
-                {groupedRemainingNotes.olderLabel}
-              </h3>
-              <div className={viewMode === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'space-y-2.5'}>
+            <section className={`stitch-card p-6 sm:p-8 flex flex-col gap-4 ${viewMode === 'grid' ? 'lg:col-span-2' : ''}`}>
+              <div className="flex items-center justify-between">
+                <h2 className="text-title-lg text-txt-primary tracking-tight tabular-nums">
+                  {groupedRemainingNotes.olderLabel}
+                </h2>
+                <span className="text-label-sm bg-bg-subtle text-txt-secondary px-2.5 py-0.5 rounded-full tabular-nums">
+                  {groupedRemainingNotes.older.length} {groupedRemainingNotes.older.length === 1 ? 'note' : 'notes'}
+                </span>
+              </div>
+              <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-3' : 'flex flex-col gap-3'}>
                 {groupedRemainingNotes.older.map((note) => (
                   <NoteRow
                     key={note.id}
@@ -476,19 +544,19 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                   />
                 ))}
               </div>
-            </div>
+            </section>
           )}
         </div>
       )}
 
       {/* Empty State when no notes match filters */}
       {filteredNotes.length === 0 && (
-        <div className="p-10 text-center bg-bg-card border border-border rounded-2xl max-w-md mx-auto my-8 space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-bg-subtle text-primary mx-auto flex items-center justify-center">
+        <div className="p-10 text-center stitch-card max-w-md mx-auto my-8 space-y-3">
+          <div className="w-12 h-12 rounded-full bg-nav-activeBg text-primary mx-auto flex items-center justify-center">
             <FileText className="w-6 h-6" />
           </div>
-          <h4 className="font-serif text-base font-bold text-txt-primary">No notes found</h4>
-          <p className="text-xs text-txt-secondary leading-relaxed">
+          <h4 className="text-title-lg text-txt-primary">No notes found</h4>
+          <p className="text-body-sm text-txt-secondary leading-relaxed">
             {selectedTag || isPinnedOnly
               ? 'No notes match the current filters. Try resetting the filters or creating a new note.'
               : 'You have not created any notes yet. Click "+ New Note" above or drop Markdown files here to get started.'}
@@ -500,7 +568,7 @@ export const NotesOverview: React.FC<NotesOverviewProps> = ({
                 setSelectedTag(null);
                 setIsPinnedOnly(false);
               }}
-              className="mt-2 px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary-hover transition-colors"
+              className="mt-2 px-5 py-2 bg-primary text-white text-label-lg rounded-full hover:bg-primary-hover transition-colors"
             >
               Reset Filters
             </button>

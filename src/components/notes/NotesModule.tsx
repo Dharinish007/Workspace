@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { Note } from '../../types';
@@ -11,6 +11,8 @@ export const NotesModule: React.FC<{ viewMode?: 'notes' | 'journal-placeholder' 
 }) => {
   const { 
     notes, 
+    isNotesLoaded,
+    ensureNotesLoaded,
     createNote, 
     updateNote, 
     deleteNote, 
@@ -19,6 +21,10 @@ export const NotesModule: React.FC<{ viewMode?: 'notes' | 'journal-placeholder' 
   } = useWorkspace();
   const { noteId } = useParams<{ noteId?: string }>();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    void ensureNotesLoaded();
+  }, [ensureNotesLoaded]);
 
   // Find active note if noteId is in route
   const activeNote = useMemo(() => {
@@ -95,17 +101,26 @@ export const NotesModule: React.FC<{ viewMode?: 'notes' | 'journal-placeholder' 
   // Placeholder view if someone navigates to /journal
   if (viewMode === 'journal-placeholder') {
     return (
-      <div className="p-8 text-center max-w-md mx-auto my-12 bg-bg-card border border-border rounded-2xl shadow-card space-y-3">
-        <h2 className="text-lg font-serif font-bold text-txt-primary">Journal Module</h2>
-        <p className="text-xs text-txt-secondary leading-relaxed">
+      <div className="p-8 text-center max-w-md mx-auto my-12 stitch-card space-y-3">
+        <h2 className="text-title-lg text-txt-primary">Journal Module</h2>
+        <p className="text-body-sm text-txt-secondary leading-relaxed">
           The Journal section is separate from Notes. To capture freeform ideas, documentation, and technical notes, visit My Notes.
         </p>
         <button
           onClick={() => navigate('/notes')}
-          className="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-xl hover:bg-primary-hover transition-colors shadow-xs"
+          className="px-5 py-2.5 bg-primary text-white text-label-lg rounded-full hover:bg-primary-hover transition-colors shadow-xs"
         >
           Go to My Notes
         </button>
+      </div>
+    );
+  }
+
+  if (!isNotesLoaded) {
+    return (
+      <div className="px-6 md:px-8 py-6 max-w-5xl mx-auto space-y-4 animate-pulse">
+        <div className="h-8 bg-bg-card/70 rounded-control w-40 border border-border/40" />
+        <div className="h-48 bg-bg-card/70 rounded-card border border-border/40" />
       </div>
     );
   }
